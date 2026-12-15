@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 450" role="img">
+<defs>
+ <pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.15" fill="#191815"/></pattern>
+ <pattern id="keys" width="20" height="14" patternUnits="userSpaceOnUse"><rect width="17" height="11" rx="2" fill="#fffbed" stroke="#191815" stroke-width="2"/></pattern>
+ <path id="star" d="M0 -32Q3 -3 23 0Q3 3 0 32Q-3 3 -23 0Q-3 -3 0 -32" fill="#191815"/>
+</defs>
+<circle cx="282" cy="213" r="188" fill="#ff6234"/>
+<use href="#star" transform="translate(97 103)"/><use href="#star" transform="translate(69 143) scale(.48)"/><use href="#star" transform="translate(472 200) scale(.8)"/>
+<g stroke="#191815" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" fill="#fcf7e9">
+<path fill="#191815" stroke="none" d="M29 388L224 323L497 362L303 432Z"/>
+<path fill="none" d="M398 299c119 -70 147 25 74 37s-49 29-40 33M159 315c-111-29-119 40-40 37"/>
+<path d="M170 276l232 -9v61l-75 39-157 -38Z"/>
+<path fill="url(#dots)" d="M317 306l85 -26v48l-75 39Z"/>
+<path d="M156 68L252 50Q259 49 267 50L410 72Q433 76 433 99L430 280Q430 299 413 305L332 339Z"/>
+<path fill="url(#dots)" d="M324 99L425 81Q433 86 433 101L430 280Q430 299 413 305L332 339Z"/>
+<g transform="matrix(1 .15 0 1 139 64)">
+<rect width="214" height="247" rx="21"/>
+<rect x="16" y="18" width="182" height="154" rx="19" fill="url(#dots)"/>
+<path fill="#191815" d="M35 36Q103 27 174 35Q187 37 189 54Q195 103 187 144Q185 158 170 159Q105 166 43 159Q27 157 26 143Q19 93 25 51Q26 39 35 36Z"/>
+<g fill="#ff693b" stroke="none">
+<rect x="72" y="68" width="13" height="31" rx="2"/><rect x="130" y="68" width="13" height="31" rx="2"/>
+<path d="M67 110h11v10h10v7h39v-7h10v-10h11v13h-9v9h-10v6H86v-6H76v-9h-9Z"/>
+</g>
+<path stroke-width="8" d="M108 203h81"/>
+<path d="M174 218h14"/><rect x="21" y="197" width="20" height="19" rx="3" fill="#ff6234"/>
+<path stroke-width="2" d="M10 218q0 19 17 19h162"/>
+</g>
+<path stroke-width="5" d="M369 265v35m8-38v35m8-38v35m8-38v35m8-38v35m8-38v35m8-38v35"/>
+<path d="M49 374v14l246 43 72-45v-14"/>
+<path d="M49 374l72-42 246 40-72 44Z"/>
+<path stroke="none" fill="url(#keys)" transform="matrix(1 .17 -1 .56 126 338)" d="M0 0H220V56H0Z"/>
+<path d="M143 383l14-8 81 14-13 8Z" stroke-width="2"/>
+<path d="M295 416v15l72-45v-14Z" fill="url(#dots)"/>
+<path d="M387 389q2-18 46-30 38-5 44 20 2 10-43 25-45 3-47-15Z"/>
+<path d="M410 368q44-4 43 29m-15-21 24-12"/>
+<path fill="url(#dots)" stroke="none" d="M389 385q26 20 86-11v8q-61 41-86 10Z"/>
+<path fill="none" d="M420 49l16-26m-1 40 30-15M76 239l-27-10m25 29-18 4"/>
+</g></svg>

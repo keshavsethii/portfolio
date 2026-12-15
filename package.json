@@ -1,0 +1,21 @@
+{
+  "name": "keshav-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "npm run build && node --watch server.js",
+    "build": "tailwindcss -i ./styles/main.css -o ./public/css/style.css --minify",
+    "watch:css": "tailwindcss -i ./styles/main.css -o ./public/css/style.css --watch",
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "ejs": "^3.1.10",
+    "express": "^5.2.1"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.19"
+  }
+}
