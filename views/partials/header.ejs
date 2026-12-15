@@ -6,6 +6,7 @@
   <title><%= title %> — Keshav Sethi</title>
   <meta name="description" content="Explore Keshav Sethi’s full-stack development and cybersecurity work, from offline mobile apps to access control on Ethereum.">
   <link rel="icon" href="/images/computer.svg">
+  <script src="/js/site.js"></script>
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body id="top">
@@ -15,6 +16,19 @@
   </svg>
   <header>
     <a class="logo" href="/#top" aria-label="Keshav Sethi home">KS<span>.</span></a>
-    <nav aria-label="Main"><a href="/#development">Development</a><a href="/#cybersecurity">Cybersecurity</a><a href="/#about">About</a></nav>
-    <a class="button" href="https://github.com/keshavsethii"><svg><use href="/#git"/></svg> GitHub <svg><use href="/#arrow"/></svg></a>
+    <button id="menu" class="icon-button" aria-expanded="false" aria-controls="navigation" aria-label="Main menu" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    </button>
+    <nav id="navigation" aria-label="Main">
+      <a href="/#development">Development</a>
+      <a href="/#cybersecurity">Cybersecurity</a>
+      <a href="/#about">About</a>
+    </nav>
+    <div class="controls">
+      <button id="theme" class="icon-button" aria-label="Dark mode" aria-pressed="false" hidden>
+        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+      </button>
+      <a class="button" href="https://github.com/keshavsethii"><svg aria-hidden="true"><use href="#git"/></svg> GitHub <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+    </div>
   </header>

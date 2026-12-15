@@ -3,11 +3,46 @@
 @tailwind utilities;
 
 @layer base {
+  @font-face {
+    font-family: "Space Grotesk";
+    src: url("/fonts/space-grotesk-latin-wght-normal.woff2") format("woff2");
+    font-weight: 300 700;
+    font-display: swap;
+  }
+
+  :root {
+    --paper: #fcf9f1;
+    --ink: #191815;
+    --copy: #524e47;
+    --line: #d8d3c8;
+    --accent: #ff6031;
+    --highlight: #ae350c;
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --paper: #191918;
+    --ink: #fffaf0;
+    --copy: #d1cdc4;
+    --line: #45433e;
+    --accent: #ff794f;
+    --highlight: #ff9671;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--highlight);
+    outline-offset: 4px;
+  }
+
   body {
     @apply mx-auto max-w-6xl px-5 sm:px-10;
-    background: #fcf9f1;
-    color: #191815;
-    font-family: Arial, sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Space Grotesk", Arial, sans-serif;
   }
 
   header, footer, nav, .heading, .actions {
@@ -22,8 +57,16 @@
     @apply flex-wrap py-5;
   }
 
+  header {
+    @apply gap-1 sm:gap-2 md:grid md:grid-cols-[1fr_auto_1fr];
+  }
+
   nav {
-    @apply order-last w-full justify-between gap-2 text-sm font-semibold sm:order-none sm:w-auto;
+    @apply order-last w-full flex-col items-stretch gap-0 text-sm font-semibold md:order-none md:w-auto md:flex-row md:gap-8;
+  }
+
+  nav a {
+    @apply py-3;
   }
 
   nav a:hover, footer a:hover, .more:hover {
@@ -31,7 +74,7 @@
   }
 
   section, footer {
-    @apply border-t border-black/20;
+    border-top: 1px solid var(--line);
   }
 
   section {
@@ -43,7 +86,8 @@
   }
 
   h1 {
-    font-size: clamp(2.6rem, 7vw, 5.75rem);
+    font-size: clamp(2.5rem, 12.8vw, 5.75rem);
+    letter-spacing: -.075em;
     margin: 1.25rem 0;
   }
 
@@ -56,11 +100,13 @@
   }
 
   span {
-    color: #fa572a;
+    color: var(--accent);
   }
 
   p {
-    @apply my-4 max-w-prose leading-relaxed text-stone-700;
+    @apply my-4 max-w-prose leading-relaxed;
+    color: var(--copy);
+    font-family: Arial, sans-serif;
   }
 
   small {
@@ -74,27 +120,77 @@
 
 @layer components {
   .logo {
-    @apply text-4xl;
+    @apply justify-self-start text-4xl;
+    letter-spacing: -.09em;
+  }
+
+  .controls {
+    @apply ml-auto flex items-center gap-1 sm:gap-2 md:gap-4;
+  }
+
+  .controls .button {
+    @apply px-3 sm:px-4;
+  }
+
+  .controls .button svg:last-child {
+    @apply hidden sm:block;
+  }
+
+  .icon-button {
+    @apply grid size-11 place-items-center rounded-full;
+  }
+
+  .icon-button svg {
+    @apply size-5 fill-none stroke-current;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .icon-button:hover, #menu[aria-expanded="true"] {
+    background: var(--line);
+  }
+
+  #menu {
+    @apply order-1;
+  }
+
+  #theme[aria-pressed="true"] .moon, #theme[aria-pressed="false"] .sun {
+    display: none;
   }
 
   .hero {
-    @apply grid grid-cols-1 items-center gap-8 md:grid-cols-2;
+    @apply grid grid-cols-1 items-center gap-8 md:grid-cols-[1.2fr_1fr] md:gap-3;
+  }
+
+  @media (min-width: 768px) {
+    .hero h1 {
+      font-size: min(7.6vw, 5.75rem);
+    }
   }
 
   .hero img {
-    @apply mx-auto w-full max-w-md;
+    @apply mx-auto w-full max-w-xs md:max-w-none;
+  }
+
+  .hero small {
+    @apply inline-flex items-center gap-3 uppercase tracking-widest;
   }
 
   .hero i {
-    @apply mr-1 inline-block size-2 rounded-full bg-green-600;
+    @apply ml-1 inline-block size-2 rounded-full bg-emerald-500 ring-4 ring-emerald-500/15;
   }
 
   .hero strong {
-    @apply text-xl tracking-tight;
+    @apply text-xl font-semibold tracking-tight lg:text-2xl;
+  }
+
+  .hero p {
+    @apply max-w-md lg:text-lg;
   }
 
   .actions {
-    @apply mt-7;
+    @apply mt-8 flex-wrap gap-4 sm:gap-7;
   }
 
   .button, .more {
@@ -102,22 +198,30 @@
   }
 
   .button {
-    @apply rounded-full border border-current px-5 py-3;
+    @apply min-h-11 rounded-full border border-current px-4 py-2;
   }
 
   .primary, .button:hover {
-    @apply bg-stone-900 text-white;
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+
+  .primary {
+    @apply py-3 sm:px-6;
   }
 
   .primary:hover {
-    @apply bg-orange-700;
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #191815;
   }
 
   .down {
     transform: rotate(135deg);
   }
 
-  .heading, .grid {
+  .heading, .projects {
     @apply mx-auto max-w-md md:max-w-4xl;
   }
 
@@ -125,23 +229,24 @@
     @apply mb-6;
   }
 
-  .grid {
-    @apply grid-cols-1 items-start gap-6 md:grid-cols-2;
+  .projects {
+    @apply grid grid-cols-1 items-start gap-6 md:grid-cols-2;
   }
 
-  .grid h3 {
+  .projects h3 {
     @apply mt-3 text-xl;
   }
 
-  .grid p {
+  .projects p {
     @apply my-2 text-sm leading-relaxed;
   }
 
-  .grid a:hover h3 {
-    @apply text-orange-700;
+  .projects a:hover h3 {
+    color: var(--highlight);
   }
 
   .preview {
+    color: #191815;
     @apply flex aspect-[9/4] items-center justify-center overflow-hidden rounded-xl;
     container-type: inline-size;
   }
