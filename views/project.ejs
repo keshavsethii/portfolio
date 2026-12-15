@@ -1,0 +1,20 @@
+<%- include('partials/header') %>
+  <main>
+    <article class="case-study">
+      <a class="more" href="/#work">← All projects</a>
+      <h1><%= project.title %><span>.</span></h1>
+      <p><%= project.summary %></p>
+      <div class="topics">
+        <% for (const slug of project.categories) { %>
+          <a href="/<%= slug %>"><%= categories[slug] %></a>
+        <% } %>
+      </div>
+      <figure>
+        <%- include('previews/' + project.preview) %>
+        <figcaption>Concept mockup · <%= project.stack.join(' · ') %></figcaption>
+      </figure>
+      <%- article %>
+      <a class="button primary" href="<%= project.repository %>">View on GitHub <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+    </article>
+  </main>
+<%- include('partials/footer') %>

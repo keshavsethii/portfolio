@@ -20,8 +20,9 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
     </button>
     <nav id="navigation" aria-label="Main">
-      <a href="/#development">Development</a>
-      <a href="/#cybersecurity">Cybersecurity</a>
+      <% for (const [slug, label] of Object.entries(categories)) { %>
+        <a href="/<%= slug %>" <% if (title === label) { %>aria-current="page"<% } %>><%= label %></a>
+      <% } %>
       <a href="/#about">About</a>
     </nav>
     <div class="controls">

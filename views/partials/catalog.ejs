@@ -1,0 +1,29 @@
+<section id="work">
+  <div class="heading">
+    <% if (category) { %>
+      <h1><%= title %><span>.</span></h1>
+    <% } else { %>
+      <h2>Selected work<span>.</span></h2>
+    <% } %>
+    <small id="total" aria-live="polite"><%= projects.length %> <%= projects.length === 1 ? 'project' : 'projects' %></small>
+  </div>
+  <div class="filters" role="group" aria-label="Filter projects">
+    <a href="/#work" data-filter="all" aria-current="<%= !category %>">All</a>
+    <% for (const [slug, label] of Object.entries(categories)) { %>
+      <a href="/<%= slug %>" data-filter="<%= slug %>" aria-current="<%= category === slug %>"><%= label %></a>
+    <% } %>
+  </div>
+  <div class="projects">
+    <% for (const project of projects) { %>
+      <a href="/projects/<%= project.slug %>" data-categories="<%= project.categories.join(' ') %>">
+        <%- include('../previews/' + project.preview) %>
+        <h3><%= project.title %> <svg aria-hidden="true"><use href="#arrow"/></svg></h3>
+        <p><%= project.summary %></p>
+        <small><%= project.stack.join(' · ') %></small>
+      </a>
+    <% } %>
+  </div>
+  <% if (!category) { %>
+    <script src="/js/catalog.js" defer></script>
+  <% } %>
+</section>

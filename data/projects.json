@@ -1,0 +1,93 @@
+[
+  {
+    "slug": "acm-inventory",
+    "title": "ACM Inventory",
+    "categories": [
+      "development"
+    ],
+    "summary": "An inventory dashboard for IIIT Una’s ACM chapter. Organizers can trace event supplies from receipt to distribution.",
+    "stack": [
+      "Next.js",
+      "TypeScript",
+      "PostgreSQL"
+    ],
+    "preview": "acm-inventory",
+    "repository": "https://github.com/keshavsethii/acm-inventory"
+  },
+  {
+    "slug": "simplify-expense",
+    "title": "Simplify",
+    "categories": [
+      "development"
+    ],
+    "summary": "An offline expense splitter for friends and groups. Split a bill by amount, share or percentage and record repayments.",
+    "stack": [
+      "React Native",
+      "Expo",
+      "SQLite"
+    ],
+    "preview": "simplify-expense",
+    "repository": "https://github.com/keshavsethii/simplify-expense"
+  },
+  {
+    "slug": "era-arts",
+    "title": "Era Arts",
+    "categories": [
+      "development"
+    ],
+    "summary": "An e-commerce backend for browsing products, managing carts and placing orders, with separate routes for inquiries and administration.",
+    "stack": [
+      "Node.js",
+      "Express",
+      "MongoDB"
+    ],
+    "preview": "era-arts",
+    "repository": "https://github.com/keshavsethii/era-arts"
+  },
+  {
+    "slug": "meraki-26",
+    "title": "Meraki ’26",
+    "categories": [
+      "development"
+    ],
+    "summary": "An event website for AAVESH at IIIT Una. Visitors can explore the schedule, open individual event pages and browse the gallery.",
+    "stack": [
+      "React",
+      "Vite",
+      "Framer Motion"
+    ],
+    "preview": "meraki-26",
+    "repository": "https://github.com/keshavsethii/meraki-26"
+  },
+  {
+    "slug": "stegoproto",
+    "title": "StegoProto",
+    "categories": [
+      "cybersecurity"
+    ],
+    "summary": "A steganography tool for embedding files in images, extracting them and checking that their contents are intact.",
+    "stack": [
+      "C++",
+      "JavaScript",
+      "Data integrity"
+    ],
+    "preview": "stegoproto",
+    "repository": "https://github.com/keshavsethii/stegoProto"
+  },
+  {
+    "slug": "supply-chain-tracker",
+    "title": "Supply Chain Tracker",
+    "categories": [
+      "blockchain",
+      "cybersecurity"
+    ],
+    "summary": "Ethereum smart contracts restrict who can ship, receive or recall a product while keeping its history public.",
+    "stack": [
+      "Solidity",
+      "Web3.js",
+      "Access control"
+    ],
+    "preview": "supply-chain-tracker",
+    "repository": "https://github.com/keshavsethii/supply-chain-tracker"
+  }
+]

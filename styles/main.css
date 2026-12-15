@@ -226,7 +226,70 @@
   }
 
   .heading {
-    @apply mb-6;
+    @apply mb-5 flex-wrap gap-2;
+  }
+
+  .heading h1 {
+    @apply m-0;
+    font-size: clamp(2rem, 6vw, 4rem);
+  }
+
+  .filters, .topics {
+    @apply flex flex-wrap items-center gap-2 text-sm font-semibold;
+  }
+
+  .filters {
+    @apply mx-auto mb-7 max-w-md md:max-w-4xl;
+  }
+
+  .filters a {
+    @apply rounded-full border px-3 py-2 sm:px-4;
+    border-color: var(--line);
+  }
+
+  .filters a:hover {
+    border-color: var(--ink);
+  }
+
+  .filters [aria-current="true"] {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .topics a, nav [aria-current="page"] {
+    @apply underline underline-offset-4;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
+  }
+
+  .topics {
+    @apply gap-5;
+  }
+
+  .case-study {
+    @apply mx-auto max-w-2xl py-12 md:py-16;
+    overflow-wrap: anywhere;
+  }
+
+  .case-study h1 {
+    font-size: clamp(2.25rem, 6vw, 4.5rem);
+  }
+
+  .case-study figure, .case-study h2, .case-study .primary {
+    @apply mt-8;
+  }
+
+  .case-study figcaption {
+    @apply mt-2 font-mono text-xs;
+    color: var(--copy);
+  }
+
+  .case-study h2 {
+    @apply text-2xl sm:text-3xl;
+  }
+
+  .case-study p {
+    @apply leading-7;
   }
 
   .projects {
@@ -259,6 +322,8 @@
   .mint { background: #bcebdc; }
   .peach { background: #ffcfb2; }
   .blue { background: #bcd9fc; }
+  .art { background: #f2cd96; }
+  .festival { background: #211941; }
 
   .dashboard, .phone {
     @apply rounded-xl bg-white shadow-xl;
