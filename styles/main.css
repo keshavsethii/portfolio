@@ -77,12 +77,8 @@
     @apply text-4xl;
   }
 
-  .hero, .grid {
-    @apply grid-cols-1 items-center gap-8 md:grid-cols-2;
-  }
-
   .hero {
-    display: grid;
+    @apply grid grid-cols-1 items-center gap-8 md:grid-cols-2;
   }
 
   .hero img {
@@ -121,12 +117,24 @@
     transform: rotate(135deg);
   }
 
+  .heading, .grid {
+    @apply mx-auto max-w-md md:max-w-4xl;
+  }
+
   .heading {
-    @apply mb-8;
+    @apply mb-6;
   }
 
   .grid {
-    @apply items-start;
+    @apply grid-cols-1 items-start gap-6 md:grid-cols-2;
+  }
+
+  .grid h3 {
+    @apply mt-3 text-xl;
+  }
+
+  .grid p {
+    @apply my-2 text-sm leading-relaxed;
   }
 
   .grid a:hover h3 {
@@ -134,7 +142,7 @@
   }
 
   .preview {
-    @apply flex aspect-[2/1] items-center justify-center overflow-hidden rounded-2xl;
+    @apply flex aspect-[9/4] items-center justify-center overflow-hidden rounded-xl;
     container-type: inline-size;
   }
 
