@@ -4,20 +4,19 @@
       <div>
         <small><i></i> Available for work</small>
         <h1>Keshav Sethi<span>.</span></h1>
-        <strong>Full-stack developer &amp; security enthusiast</strong>
-        <p>I build web and mobile apps and explore how to keep the data inside them safe.</p>
+        <% if (side === 'development') { %>
+          <strong>Full-stack developer</strong>
+          <p>I build web and mobile apps, from event dashboards to expense trackers that work offline.</p>
+        <% } else { %>
+          <strong>Cybersecurity enthusiast</strong>
+          <p>I explore how software checks data integrity and controls who can change a record.</p>
+        <% } %>
         <div class="actions">
-          <a class="button primary" href="#work">View my work <svg class="down"><use href="#arrow"/></svg></a>
-          <a class="more" href="/#about">About me <svg><use href="#arrow"/></svg></a>
+          <a class="button primary" href="/<%= side %>/projects">View projects <svg><use href="#arrow"/></svg></a>
+          <a class="more" href="/<%= side %>/about">About me <svg><use href="#arrow"/></svg></a>
         </div>
       </div>
-      <img src="/images/computer.svg" width="540" height="450" alt="Illustration of a smiling vintage computer">
-    </section>
-    <%- include('partials/catalog') %>
-    <section id="about">
-      <h2>About me<span>.</span></h2>
-      <p>I’m Keshav. I like working on the decisions behind an interface. What should still work when a phone loses signal? Who should be allowed to change a product record? Those questions led me from building apps to exploring cybersecurity.</p>
-      <a class="button" href="https://github.com/keshavsethii"><svg><use href="#git"/></svg> More on GitHub <svg><use href="#arrow"/></svg></a>
+      <img src="/images/<%= side === 'development' ? 'computer' : 'shield' %>.svg" width="540" height="450" alt="">
     </section>
   </main>
 <%- include('partials/footer') %>

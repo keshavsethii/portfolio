@@ -1,12 +1,12 @@
 <%- include('partials/header') %>
   <main>
     <article class="case-study">
-      <a class="more" href="/#work">← All projects</a>
+      <a class="more" href="/<%= side %>/projects">← Back to projects</a>
       <h1><%= project.title %><span>.</span></h1>
       <p><%= project.summary %></p>
       <div class="topics">
         <% for (const slug of project.categories) { %>
-          <a href="/<%= slug %>"><%= categories[slug] %></a>
+          <a href="/<%= slug %><%= slug === 'blockchain' ? '' : '/projects' %>"><%= categories[slug] %></a>
         <% } %>
       </div>
       <figure>

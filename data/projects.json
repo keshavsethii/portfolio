@@ -1,6 +1,7 @@
 [
   {
     "slug": "acm-inventory",
+    "type": "Inventory dashboard",
     "title": "ACM Inventory",
     "categories": [
       "development"
@@ -16,6 +17,7 @@
   },
   {
     "slug": "simplify-expense",
+    "type": "Mobile expense app",
     "title": "Simplify",
     "categories": [
       "development"
@@ -31,6 +33,7 @@
   },
   {
     "slug": "era-arts",
+    "type": "E-commerce API",
     "title": "Era Arts",
     "categories": [
       "development"
@@ -46,6 +49,7 @@
   },
   {
     "slug": "meraki-26",
+    "type": "Event website",
     "title": "Meraki ’26",
     "categories": [
       "development"
@@ -61,6 +65,7 @@
   },
   {
     "slug": "stegoproto",
+    "type": "Image steganography",
     "title": "StegoProto",
     "categories": [
       "cybersecurity"
@@ -76,6 +81,7 @@
   },
   {
     "slug": "supply-chain-tracker",
+    "type": "Blockchain access control",
     "title": "Supply Chain Tracker",
     "categories": [
       "blockchain",

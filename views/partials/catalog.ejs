@@ -1,29 +1,28 @@
 <section id="work">
   <div class="heading">
-    <% if (category) { %>
-      <h1><%= title %><span>.</span></h1>
-    <% } else { %>
-      <h2>Selected work<span>.</span></h2>
-    <% } %>
-    <small id="total" aria-live="polite"><%= projects.length %> <%= projects.length === 1 ? 'project' : 'projects' %></small>
-  </div>
-  <div class="filters" role="group" aria-label="Filter projects">
-    <a href="/#work" data-filter="all" aria-current="<%= !category %>">All</a>
-    <% for (const [slug, label] of Object.entries(categories)) { %>
-      <a href="/<%= slug %>" data-filter="<%= slug %>" aria-current="<%= category === slug %>"><%= label %></a>
-    <% } %>
+    <h1><%= categories[category] %> projects<span>.</span></h1>
   </div>
   <div class="projects">
     <% for (const project of projects) { %>
-      <a href="/projects/<%= project.slug %>" data-categories="<%= project.categories.join(' ') %>">
+      <a class="project-card" href="/projects/<%= project.slug %>" data-dialog="quick-<%= project.slug %>">
         <%- include('../previews/' + project.preview) %>
         <h3><%= project.title %> <svg aria-hidden="true"><use href="#arrow"/></svg></h3>
+        <small><%= project.type %></small>
+      </a>
+      <dialog id="quick-<%= project.slug %>" aria-labelledby="title-<%= project.slug %>">
+        <form method="dialog">
+          <small><%= project.type %></small>
+          <button class="icon-button" aria-label="Close project" autofocus>×</button>
+        </form>
+        <h2 id="title-<%= project.slug %>"><%= project.title %><span>.</span></h2>
         <p><%= project.summary %></p>
         <small><%= project.stack.join(' · ') %></small>
-      </a>
+        <div class="actions">
+          <a class="button primary" href="/projects/<%= project.slug %>">View case study</a>
+          <a class="more" href="<%= project.repository %>">GitHub <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        </div>
+      </dialog>
     <% } %>
   </div>
-  <% if (!category) { %>
-    <script src="/js/catalog.js" defer></script>
-  <% } %>
+  <script src="/js/catalog.js" defer></script>
 </section>

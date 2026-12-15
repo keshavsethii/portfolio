@@ -2,6 +2,24 @@
 @tailwind components;
 @tailwind utilities;
 
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-old(root) {
+    display: none;
+  }
+
+  ::view-transition-new(root) {
+    animation: none;
+  }
+
+  .mode i::before {
+    view-transition-name: focus-knob;
+  }
+}
+
 @layer base {
   @font-face {
     font-family: "Space Grotesk";
@@ -27,6 +45,15 @@
     --line: #45433e;
     --accent: #ff794f;
     --highlight: #ff9671;
+  }
+
+  body[data-side="cybersecurity"] {
+    --accent: #45d5b7;
+    --highlight: #006b57;
+  }
+
+  [data-theme="dark"] body[data-side="cybersecurity"] {
+    --highlight: #67e7cb;
   }
 
   [hidden] {
@@ -58,18 +85,25 @@
   }
 
   header {
-    @apply gap-1 sm:gap-2 md:grid md:grid-cols-[1fr_auto_1fr];
+    @apply gap-1 pb-1 sm:gap-2 md:grid md:grid-cols-[1fr_auto_1fr];
   }
 
   nav {
-    @apply order-last w-full flex-col items-stretch gap-0 text-sm font-semibold md:order-none md:w-auto md:flex-row md:gap-8;
+    @apply flex-wrap justify-center gap-y-0 text-xs font-semibold sm:text-sm;
+    column-gap: clamp(.5rem, 3vw, 2.5rem);
   }
 
   nav a {
-    @apply py-3;
+    @apply border-b-[3px] border-transparent py-3;
+    color: var(--copy);
   }
 
-  nav a:hover, footer a:hover, .more:hover {
+  nav a:hover, nav a[aria-current] {
+    border-color: var(--accent);
+    color: var(--ink);
+  }
+
+  footer a:hover, .more:hover {
     @apply underline underline-offset-4;
   }
 
@@ -119,6 +153,100 @@
 }
 
 @layer components {
+  .mode {
+    @apply order-last flex w-full justify-center md:order-none;
+  }
+
+  .mode button {
+    @apply grid min-h-11 grid-cols-[1fr_auto_1fr] items-center gap-3 text-sm;
+  }
+
+  .mode b {
+    @apply text-left font-medium;
+    color: var(--copy);
+  }
+
+  .mode b:first-child {
+    text-align: right;
+  }
+
+  .mode [aria-checked="false"] b:first-child,
+  .mode [aria-checked="true"] b:last-child {
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  .mode i {
+    @apply flex h-7 w-14 items-center rounded-full p-1;
+    background: var(--accent);
+    outline: 1px solid var(--ink);
+  }
+
+  .mode i::before {
+    @apply block size-5 rounded-full bg-stone-900;
+    content: "";
+  }
+
+  .mode [aria-checked="true"] i {
+    justify-content: flex-end;
+  }
+
+  .profile {
+    @apply mx-auto max-w-3xl py-12 md:py-20;
+    border-top: 1px solid var(--line);
+  }
+
+  .profile h1 {
+    font-size: clamp(2.1rem, 10vw, 4.5rem);
+  }
+
+  .profile .credentials {
+    font-size: clamp(1.85rem, 6vw, 3rem);
+    text-wrap: balance;
+  }
+
+  .profile h2 {
+    @apply mb-4 mt-9 text-xl tracking-tight;
+  }
+
+  .profile small, .profile p a {
+    color: var(--highlight);
+  }
+
+  .profile p a {
+    @apply underline underline-offset-4;
+  }
+
+  .profile .button {
+    @apply mt-4;
+  }
+
+  .contact-links {
+    @apply flex flex-wrap gap-x-3;
+  }
+
+  .contact-links a {
+    @apply max-w-full;
+    overflow-wrap: anywhere;
+  }
+
+  .contact-links svg {
+    @apply shrink-0;
+  }
+
+  .milestone {
+    @apply grid grid-cols-[1fr_auto] items-center gap-x-5 gap-y-1 py-5 md:grid-cols-[12rem_1fr_auto];
+    border-top: 1px solid var(--line);
+  }
+
+  .milestone p {
+    @apply col-span-2 row-start-2 m-0 text-sm md:col-span-1 md:row-auto;
+  }
+
+  a.milestone:hover strong {
+    color: var(--highlight);
+  }
+
   .logo {
     @apply justify-self-start text-4xl;
     letter-spacing: -.09em;
@@ -147,12 +275,8 @@
     stroke-linejoin: round;
   }
 
-  .icon-button:hover, #menu[aria-expanded="true"] {
+  .icon-button:hover {
     background: var(--line);
-  }
-
-  #menu {
-    @apply order-1;
   }
 
   #theme[aria-pressed="true"] .moon, #theme[aria-pressed="false"] .sun {
@@ -217,53 +341,27 @@
     color: #191815;
   }
 
-  .down {
-    transform: rotate(135deg);
-  }
-
-  .heading, .projects {
-    @apply mx-auto max-w-md md:max-w-4xl;
+  #work {
+    @apply py-9;
   }
 
   .heading {
     @apply mb-5 flex-wrap gap-2;
   }
 
-  .heading h1 {
+  .heading h1, .heading h2 {
     @apply m-0;
-    font-size: clamp(2rem, 6vw, 4rem);
+    font-size: clamp(1.55rem, 4.8vw, 2.35rem);
   }
 
-  .filters, .topics {
-    @apply flex flex-wrap items-center gap-2 text-sm font-semibold;
-  }
-
-  .filters {
-    @apply mx-auto mb-7 max-w-md md:max-w-4xl;
-  }
-
-  .filters a {
-    @apply rounded-full border px-3 py-2 sm:px-4;
-    border-color: var(--line);
-  }
-
-  .filters a:hover {
-    border-color: var(--ink);
-  }
-
-  .filters [aria-current="true"] {
-    background: var(--ink);
-    color: var(--paper);
-  }
-
-  .topics a, nav [aria-current="page"] {
+  .topics a {
     @apply underline underline-offset-4;
     text-decoration-color: var(--accent);
     text-decoration-thickness: 2px;
   }
 
   .topics {
-    @apply gap-5;
+    @apply flex flex-wrap items-center gap-5 text-sm font-semibold;
   }
 
   .case-study {
@@ -293,19 +391,58 @@
   }
 
   .projects {
-    @apply grid grid-cols-1 items-start gap-6 md:grid-cols-2;
+    @apply grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-5 md:grid-cols-4;
   }
 
-  .projects h3 {
-    @apply mt-3 text-xl;
+  .project-card {
+    @apply min-w-0 rounded-xl;
   }
 
-  .projects p {
-    @apply my-2 text-sm leading-relaxed;
+  .project-card h3 {
+    @apply mt-2 gap-1 text-sm leading-tight tracking-tight lg:text-lg;
   }
 
-  .projects a:hover h3 {
+  .project-card h3 svg {
+    @apply size-4 shrink-0;
+  }
+
+  .project-card small {
+    @apply mt-1 block text-[11px] leading-snug sm:text-xs;
+    color: var(--copy);
+  }
+
+  .project-card:hover h3 {
     color: var(--highlight);
+  }
+
+  .project-card .preview {
+    @apply aspect-[2/1];
+  }
+
+  body:has(dialog[open]) {
+    overflow: hidden;
+  }
+
+  dialog {
+    @apply m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl p-5 shadow-xl sm:p-7;
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  dialog::backdrop {
+    background: rgb(12 10 8 / 60%);
+  }
+
+  dialog form {
+    @apply -mr-2 -mt-2 mb-3 flex items-center justify-between gap-2 text-2xl;
+  }
+
+  dialog h2 {
+    @apply text-3xl;
+  }
+
+  dialog .actions {
+    @apply mt-5;
   }
 
   .preview {

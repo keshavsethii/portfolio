@@ -1,32 +1,20 @@
-const filters = document.querySelectorAll('[data-filter]');
-const cards = document.querySelectorAll('[data-categories]');
-const total = document.querySelector('#total');
+for (const card of document.querySelectorAll('[data-dialog]')) {
+  const dialog = document.getElementById(card.dataset.dialog);
+  if (!dialog?.showModal) continue;
 
-function filterProjects() {
-  const selection = new URLSearchParams(location.search).get('category');
-  const active = Array.from(filters).find(link => link.dataset.filter === selection) || filters[0];
-  const category = active.dataset.filter;
-  let count = 0;
-
-  for (const link of filters) link.setAttribute('aria-current', link === active);
-  for (const card of cards) {
-    card.hidden = category !== 'all' && !card.dataset.categories.split(' ').includes(category);
-    if (!card.hidden) count++;
-  }
-  total.textContent = count + (count === 1 ? ' project' : ' projects');
-}
-
-for (const link of filters) {
-  link.addEventListener('click', event => {
+  card.setAttribute('aria-haspopup', 'dialog');
+  card.addEventListener('click', event => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    if (link.getAttribute('aria-current') === 'true') return;
-    const category = link.dataset.filter;
-    const url = category === 'all' ? '/#work' : '/?category=' + category + '#work';
-    history.pushState(null, '', url);
-    filterProjects();
+    dialog.showModal();
+  });
+
+  dialog.addEventListener('click', event => {
+    if (event.target !== dialog) return;
+    const bounds = dialog.getBoundingClientRect();
+    if (event.clientX < bounds.left || event.clientX > bounds.right ||
+        event.clientY < bounds.top || event.clientY > bounds.bottom) {
+      dialog.close();
+    }
   });
 }
-
-window.addEventListener('popstate', filterProjects);
-filterProjects();
