@@ -1,0 +1,27 @@
+<section id="achievements" class="profile">
+  <h2 class="credentials"><%= credentialsLabel(side) %></h2>
+  <% if (!achievements.length && !certifications.length) { %>
+    <p>No achievements or certifications published yet.</p>
+  <% } %>
+  <% if (achievements.length && certifications.length) { %>
+    <h3>Achievements</h3>
+  <% } %>
+  <% for (const achievement of achievements) { %>
+    <div class="milestone">
+      <strong><%= achievement.title %></strong>
+      <p><%= achievement.description %></p>
+    </div>
+  <% } %>
+  <% if (certifications.length && achievements.length) { %>
+    <h3>Certifications</h3>
+  <% } %>
+  <% for (const certificate of certifications) { %>
+    <div class="milestone">
+      <strong><%= certificate.name %></strong>
+      <p><%= [certificate.issuer, certificate.year].filter(Boolean).join(' · ') %></p>
+      <% if (certificate.url) { %>
+        <a class="more" href="<%= certificate.url %>" aria-label="Verify <%= certificate.name %>">Verify <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      <% } %>
+    </div>
+  <% } %>
+</section>

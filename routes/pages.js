@@ -1,83 +1,50 @@
 const express = require('express');
-const fs = require('node:fs');
-const path = require('node:path');
-const markdown = require('markdown-it')();
-const projects = require('../data/projects.json');
-const certifications = require('../data/certifications.json');
-const achievements = require('../data/achievements.json');
-const contact = require('../data/contact.json');
+const content = require('../services/content');
 const pages = express.Router();
 
-const categories = {
-  development: 'Development',
-  cybersecurity: 'Cybersecurity',
-  blockchain: 'Blockchain',
-};
-
-const sections = {
-  dashboard: 'Dashboard',
-  about: 'About',
-  projects: 'Projects',
-  achievements: 'Achievements & Certifications',
-  contact: 'Contact',
-};
-
 pages.use((request, response, next) => {
-  response.locals.categories = categories;
-  response.locals.sections = sections;
+  response.locals.profile = content.profile;
+  response.locals.contact = content.contact;
+  response.locals.credentialsLabel = content.credentialsLabel;
+  response.locals.categories = content.categories;
+  response.locals.sections = content.sections;
+  response.locals.portfolio = false;
   response.locals.section = 'dashboard';
   response.locals.side = 'development';
   next();
 });
 
 for (const side of ['development', 'cybersecurity']) {
-  const matches = projects.filter(project => project.categories.includes(side));
-  for (const [section, label] of Object.entries(sections)) {
-    const dashboard = section === 'dashboard';
-    const route = dashboard ? '/' + side : '/' + side + '/' + section;
-    const paths = route === '/development' ? ['/', route] : route;
-    pages.get(paths, (request, response) => {
-      if (request.path === '/' && ['blockchain', 'cybersecurity'].includes(request.query.category)) {
-        return response.redirect('/' + request.query.category);
-      }
-      const view = dashboard ? 'home' : section === 'projects' ? 'category' : 'section';
-      response.render(view, {
-        title: label + ' · ' + categories[side],
-        category: side,
-        side,
-        section,
-        certifications: certifications[side],
-        achievements: achievements[side],
-        contact,
-        projects: section === 'projects' ? matches : [],
-      });
+  const paths = side === 'development' ? ['/', '/development'] : '/cybersecurity';
+  pages.get(paths, (request, response) => {
+    if (request.path === '/' && ['blockchain', 'cybersecurity'].includes(request.query.category)) {
+      return response.redirect('/' + request.query.category);
+    }
+    response.render('home', content.portfolioFor(side));
+  });
+
+  for (const key of Object.keys(content.sections)) {
+    if (key === 'services' && side !== 'development') continue;
+    pages.get('/' + side + '/' + key, (request, response) => {
+      response.redirect('/' + side + '#' + key);
     });
   }
 }
 
 pages.get('/blockchain', (request, response) => {
   response.render('category', {
-    title: categories.blockchain,
+    title: content.categories.blockchain,
     category: 'blockchain',
     section: 'projects',
     side: 'cybersecurity',
-    projects: projects.filter(project => project.categories.includes('blockchain')),
+    projects: content.projectsFor('blockchain'),
   });
 });
 
 pages.get('/projects/:slug', async (request, response, next) => {
-  const project = projects.find(item => item.slug === request.params.slug);
-  if (!project) return next();
-
-  const file = path.join(__dirname, '../content/projects', project.slug + '.md');
-  const source = await fs.promises.readFile(file, 'utf8');
-  response.render('project', {
-    title: project.title,
-    section: 'projects',
-    side: project.categories.includes('cybersecurity') ? 'cybersecurity' : 'development',
-    project,
-    article: markdown.render(source),
-  });
+  const study = await content.caseStudy(request.params.slug);
+  if (!study) return next();
+  response.render('project', study);
 });
 
 module.exports = pages;

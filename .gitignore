@@ -2,3 +2,6 @@
 /node_modules/
 /public/css/style.css
 .env
+.env.*
+!.env.example
+/public/social/

@@ -1,0 +1,22 @@
+{
+  "resume": "https://drive.google.com/file/d/1DrrLPPn11kF7Pae4zlPuydvjwW5AGwWP/view?usp=drive_link",
+  "education": [
+    {
+      "title": "B.Tech in Computer Science and Engineering (Cyber Security)",
+      "organization": "Indian Institute of Information Technology, Una",
+      "dates": "2024 – Present"
+    }
+  ],
+  "skills": {
+    "development": {
+      "Web & mobile": ["React", "Next.js", "TypeScript", "React Native"],
+      "Backend": ["Node.js", "Express", "Python", "Flask"],
+      "Databases": ["PostgreSQL", "MongoDB", "SQLite", "Redis"]
+    },
+    "cybersecurity": {
+      "Data protection": ["Encryption", "Digital signatures", "Integrity checks"],
+      "Permissions": ["Role-based access control", "Smart contracts"],
+      "Languages": ["C++", "Python", "JavaScript", "Solidity"]
+    }
+  }
+}

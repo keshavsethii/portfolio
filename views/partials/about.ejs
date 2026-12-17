@@ -1,0 +1,38 @@
+<section id="about" class="profile">
+  <div class="about-title">
+    <div>
+      <small><%= profile[side].role %></small>
+      <h2>About me</h2>
+    </div>
+    <img src="/images/<%= profile[side].illustration %>.svg" width="120" height="100" alt="">
+  </div>
+  <div class="about-layout">
+    <div>
+      <% for (const paragraph of profile[side].bio) { %>
+        <p><%= paragraph %></p>
+      <% } %>
+      <h3>Education</h3>
+      <% for (const entry of education) { %>
+        <strong><%= entry.title %></strong>
+        <p><%= entry.organization %> · <%= entry.dates %></p>
+      <% } %>
+    </div>
+    <div class="skills">
+      <h3>Technical skills</h3>
+      <% for (const [group, items] of Object.entries(skills)) { %>
+        <strong><%= group %></strong>
+        <ul>
+          <% for (const skill of items) { %>
+            <li><%= skill %></li>
+          <% } %>
+        </ul>
+      <% } %>
+    </div>
+  </div>
+  <div class="actions">
+    <a class="button primary" href="#contact">Get in touch</a>
+    <% if (resume) { %>
+      <a class="more" href="<%= resume %>"><%- icons['file-text'] %> View résumé (PDF)</a>
+    <% } %>
+  </div>
+</section>

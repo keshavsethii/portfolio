@@ -1,0 +1,6 @@
+<dl class="services">
+  <% for (const [label, description] of Object.entries(profile[side].offerings)) { %>
+    <dt><%= label %></dt>
+    <dd><%= description %></dd>
+  <% } %>
+</dl>

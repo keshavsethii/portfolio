@@ -1,0 +1,28 @@
+<section id="contact" class="profile">
+  <h2>Contact</h2>
+  <p><%= profile[side].contactIntro %></p>
+  <% if (side === 'cybersecurity') { %>
+    <h3>Collaboration interests</h3>
+    <%- include('offerings') %>
+  <% } %>
+  <div class="contact-links">
+    <% if (side === 'development' && contact.fiverr) { %>
+      <a class="button" href="<%= contact.fiverr %>">Hire on Fiverr <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+    <% } %>
+    <% if (contact.email) { %>
+      <a class="button primary" href="mailto:<%= contact.email %>">
+        <%- icons.mail %>
+        <%= contact.email %>
+      </a>
+    <% } %>
+    <% if (contact.linkedin) { %>
+      <a class="button" href="<%= contact.linkedin %>">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <circle cx="5" cy="5" r="2.2"/><path d="M3 9h4v12H3zm6 0h4v1.7Q14.3 8.6 17 8.6q5 0 5 6V21h-4v-6q0-3-2.4-3T13 15v6H9Z"/>
+        </svg>
+        LinkedIn <svg aria-hidden="true"><use href="#arrow"/></svg>
+      </a>
+    <% } %>
+    <a class="button" href="<%= contact.github %>"><svg aria-hidden="true"><use href="#git"/></svg> GitHub <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+  </div>
+</section>

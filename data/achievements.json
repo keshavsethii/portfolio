@@ -1,4 +1,9 @@
 {
-  "development": [],
+  "development": [
+    {
+      "title": "200+ problems solved",
+      "description": "Solved more than 200 data structures and algorithms problems across coding platforms including LeetCode."
+    }
+  ],
   "cybersecurity": []
 }

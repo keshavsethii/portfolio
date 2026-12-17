@@ -3,6 +3,33 @@
 @tailwind utilities;
 
 @media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  html:has(#dashboard) {
+    scroll-snap-type: y mandatory;
+    --panel-height: calc(100dvh - var(--nav-height, 6rem));
+  }
+
+  main:has(#dashboard) > section {
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    min-height: var(--panel-height);
+    align-content: center;
+  }
+
+  main > section#dashboard {
+    scroll-margin-top: var(--header-height, 5rem);
+    scroll-margin-bottom: var(--nav-height, 6rem);
+    min-height: calc(var(--panel-height) - var(--header-height, 7rem));
+  }
+
+  main > section#contact {
+    min-height: calc(var(--panel-height) - var(--footer-height, 5rem));
+    scroll-margin-bottom: var(--footer-height, 5rem);
+  }
+
   @view-transition {
     navigation: auto;
   }
@@ -18,9 +45,41 @@
   .mode i::before {
     view-transition-name: focus-knob;
   }
+
+  nav a::after, .project-card .preview, .project-card strong svg, .button, .more svg {
+    transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+  }
+
+  @media (hover: hover) {
+    .project-card:hover .preview {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 16px rgb(0 0 0 / 12%);
+    }
+
+    .project-card:hover strong svg, .more:hover svg {
+      transform: translate(2px, -2px);
+    }
+
+    .button:hover {
+      transform: translateY(-2px);
+    }
+  }
+
+  dialog[open] {
+    animation: open-dialog 180ms ease-out;
+  }
+
+  @keyframes open-dialog {
+    from { opacity: 0; transform: translateY(10px) scale(.98); }
+    to { opacity: 1; transform: none; }
+  }
 }
 
 @layer base {
+  html {
+    scroll-padding-top: var(--nav-height, 6rem);
+  }
+
   @font-face {
     font-family: "Space Grotesk";
     src: url("/fonts/space-grotesk-latin-wght-normal.woff2") format("woff2");
@@ -85,7 +144,13 @@
   }
 
   header {
-    @apply gap-1 pb-1 sm:gap-2 md:grid md:grid-cols-[1fr_auto_1fr];
+    @apply gap-1 py-4;
+  }
+
+  .toolbar {
+    @apply sticky top-0 z-20;
+    background: var(--paper);
+    box-shadow: 0 1px var(--line);
   }
 
   nav {
@@ -93,13 +158,34 @@
     column-gap: clamp(.5rem, 3vw, 2.5rem);
   }
 
+  @media (max-width: 479px) {
+    nav {
+      max-width: 19rem;
+      margin-inline: auto;
+    }
+
+    #dashboard {
+      padding-block: 1rem;
+    }
+  }
+
   nav a {
-    @apply border-b-[3px] border-transparent py-3;
+    @apply relative inline-flex min-h-11 items-center py-3;
     color: var(--copy);
   }
 
+  nav a::after {
+    @apply absolute inset-x-0 bottom-0 h-[3px] rounded-full;
+    content: "";
+    background: var(--accent);
+    transform: scaleX(0);
+  }
+
+  nav a:hover::after, nav a[aria-current]::after {
+    transform: scaleX(1);
+  }
+
   nav a:hover, nav a[aria-current] {
-    border-color: var(--accent);
     color: var(--ink);
   }
 
@@ -133,10 +219,6 @@
     @apply mt-5 flex items-center justify-between text-2xl;
   }
 
-  span {
-    color: var(--accent);
-  }
-
   p {
     @apply my-4 max-w-prose leading-relaxed;
     color: var(--copy);
@@ -153,8 +235,24 @@
 }
 
 @layer components {
+  .skip-link {
+    @apply fixed left-4 top-3 z-50 rounded-md px-4 py-3 font-bold;
+    background: var(--ink);
+    color: var(--paper);
+    transform: translateY(-160%);
+  }
+
+  .skip-link:focus {
+    transform: none;
+  }
+
+  footer a, .more {
+    @apply inline-flex min-h-11 items-center gap-2;
+  }
+
   .mode {
-    @apply order-last flex w-full justify-center md:order-none;
+    @apply flex w-full justify-center border-t pt-2;
+    border-color: var(--line);
   }
 
   .mode button {
@@ -191,21 +289,16 @@
     justify-content: flex-end;
   }
 
-  .profile {
-    @apply mx-auto max-w-3xl py-12 md:py-20;
-    border-top: 1px solid var(--line);
-  }
-
-  .profile h1 {
-    font-size: clamp(2.1rem, 10vw, 4.5rem);
-  }
-
-  .profile .credentials {
-    font-size: clamp(1.85rem, 6vw, 3rem);
-    text-wrap: balance;
+  .profile > p {
+    @apply max-w-none;
   }
 
   .profile h2 {
+    @apply mb-5;
+    text-wrap: balance;
+  }
+
+  .profile h3 {
     @apply mb-4 mt-9 text-xl tracking-tight;
   }
 
@@ -217,12 +310,29 @@
     @apply underline underline-offset-4;
   }
 
-  .profile .button {
-    @apply mt-4;
+  .about-layout {
+    @apply grid gap-6 md:grid-cols-2 md:gap-12;
+  }
+
+  .about-layout p {
+    @apply mt-0 mb-4;
+  }
+
+  .skills h3 {
+    @apply mt-0;
+  }
+
+  .skills ul {
+    @apply mt-2 mb-5 flex flex-wrap gap-1.5 font-mono text-xs;
+  }
+
+  .skills li {
+    @apply rounded-md px-2 py-1;
+    background: color-mix(in srgb, var(--accent) 13%, var(--paper));
   }
 
   .contact-links {
-    @apply flex flex-wrap gap-x-3;
+    @apply mt-8 flex flex-wrap gap-3;
   }
 
   .contact-links a {
@@ -243,8 +353,24 @@
     @apply col-span-2 row-start-2 m-0 text-sm md:col-span-1 md:row-auto;
   }
 
-  a.milestone:hover strong {
-    color: var(--highlight);
+  .services {
+    @apply grid gap-x-6 leading-relaxed sm:grid-cols-[10rem_1fr];
+  }
+
+  .services dt {
+    @apply pt-3 font-bold;
+    border-top: 1px solid var(--line);
+  }
+
+  .services dd {
+    @apply pb-3 sm:pt-3;
+    color: var(--copy);
+  }
+
+  @media (min-width: 640px) {
+    .services dd {
+      border-top: 1px solid var(--line);
+    }
   }
 
   .logo {
@@ -283,34 +409,91 @@
     display: none;
   }
 
-  .hero {
-    @apply grid grid-cols-1 items-center gap-8 md:grid-cols-[1.2fr_1fr] md:gap-3;
+  #dashboard {
+    @apply grid gap-7 py-7 sm:gap-10 sm:py-12;
   }
 
-  @media (min-width: 768px) {
-    .hero h1 {
-      font-size: min(7.6vw, 5.75rem);
-    }
+  .identity {
+    @apply flex flex-col items-center justify-center gap-5 text-center sm:flex-row sm:gap-10 sm:text-left lg:gap-16;
   }
 
-  .hero img {
-    @apply mx-auto w-full max-w-xs md:max-w-none;
+  .portrait {
+    @apply grid shrink-0 place-items-center overflow-hidden rounded-3xl border-2;
+    width: clamp(7rem, 21vw, 15rem);
+    aspect-ratio: 1;
+    border-color: var(--ink);
+    box-shadow: 6px 6px var(--ink);
+    color: #191815;
+    background: radial-gradient(#19181538 1px, transparent 1px) 0 0 / 7px 7px, #ffb48e;
+    font-size: clamp(3rem, 9vw, 7rem);
+    letter-spacing: -.1em;
   }
 
-  .hero small {
+  .portrait img {
+    @apply size-full object-cover;
+  }
+
+  .availability {
     @apply inline-flex items-center gap-3 uppercase tracking-widest;
   }
 
-  .hero i {
+  .availability i {
     @apply ml-1 inline-block size-2 rounded-full bg-emerald-500 ring-4 ring-emerald-500/15;
   }
 
-  .hero strong {
-    @apply text-xl font-semibold tracking-tight lg:text-2xl;
+  .identity h1 {
+    @apply my-3;
+    font-size: clamp(2.6rem, 7.8vw, 5.75rem);
   }
 
-  .hero p {
-    @apply max-w-md lg:text-lg;
+  .identity strong {
+    @apply text-lg tracking-tight lg:text-2xl;
+  }
+
+  .identity p {
+    @apply my-1 text-sm sm:text-base;
+  }
+
+  .identity .actions {
+    @apply mt-5 justify-center sm:justify-start;
+  }
+
+  .updates h2 {
+    @apply mb-4 text-2xl sm:text-3xl;
+  }
+
+  .updates dl {
+    @apply grid gap-4 sm:grid-cols-3 sm:gap-6;
+  }
+
+  .updates dl > div {
+    @apply border-l-2 pl-3;
+    border-color: var(--line);
+  }
+
+  .updates dt {
+    @apply flex items-center gap-2 font-mono text-xs uppercase tracking-wider;
+    color: var(--copy);
+  }
+
+  .updates svg {
+    @apply size-4;
+  }
+
+  .updates dd {
+    @apply mt-1 text-sm font-semibold sm:text-base;
+  }
+
+  .about-title {
+    @apply mb-5 flex items-center justify-between gap-3;
+  }
+
+  .about-title h2 {
+    @apply mb-0 mt-1;
+  }
+
+  .about-title img {
+    @apply w-20 sm:w-32;
   }
 
   .actions {
@@ -341,16 +524,12 @@
     color: #191815;
   }
 
-  #work {
-    @apply py-9;
-  }
-
   .heading {
     @apply mb-5 flex-wrap gap-2;
   }
 
-  .heading h1, .heading h2 {
-    @apply m-0;
+  .heading h1, .heading h2, .profile h2 {
+    @apply mt-0;
     font-size: clamp(1.55rem, 4.8vw, 2.35rem);
   }
 
@@ -398,11 +577,11 @@
     @apply min-w-0 rounded-xl;
   }
 
-  .project-card h3 {
-    @apply mt-2 gap-1 text-sm leading-tight tracking-tight lg:text-lg;
+  .project-card strong {
+    @apply mt-2 flex items-center justify-between gap-1 text-sm leading-tight tracking-tight lg:text-lg;
   }
 
-  .project-card h3 svg {
+  .project-card strong svg {
     @apply size-4 shrink-0;
   }
 
@@ -411,7 +590,7 @@
     color: var(--copy);
   }
 
-  .project-card:hover h3 {
+  .project-card:is(:hover, :focus-visible) strong {
     color: var(--highlight);
   }
 
@@ -462,14 +641,14 @@
   .art { background: #f2cd96; }
   .festival { background: #211941; }
 
-  .dashboard, .phone {
+  .preview .dashboard, .phone {
     @apply rounded-xl bg-white shadow-xl;
     font-size: 2cqw;
     padding: 3cqw;
     transform: translateY(4cqw);
   }
 
-  .dashboard, .stats {
+  .preview .dashboard, .stats {
     @apply flex;
     gap: 3cqw;
   }

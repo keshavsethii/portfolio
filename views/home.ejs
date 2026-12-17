@@ -1,22 +1,46 @@
 <%- include('partials/header') %>
-  <main>
-    <section class="hero">
-      <div>
-        <small><i></i> Available for work</small>
-        <h1>Keshav Sethi<span>.</span></h1>
-        <% if (side === 'development') { %>
-          <strong>Full-stack developer</strong>
-          <p>I build web and mobile apps, from event dashboards to expense trackers that work offline.</p>
-        <% } else { %>
-          <strong>Cybersecurity enthusiast</strong>
-          <p>I explore how software checks data integrity and controls who can change a record.</p>
-        <% } %>
-        <div class="actions">
-          <a class="button primary" href="/<%= side %>/projects">View projects <svg><use href="#arrow"/></svg></a>
-          <a class="more" href="/<%= side %>/about">About me <svg><use href="#arrow"/></svg></a>
+  <main id="main" tabindex="-1">
+    <section id="dashboard">
+      <div class="identity">
+        <div class="portrait">
+          <% if (profile.photo) { %>
+            <img src="<%= profile.photo %>" width="256" height="256" alt="<%= profile.name %>">
+          <% } else { %>
+            <b aria-hidden="true">KS</b>
+          <% } %>
+        </div>
+        <div>
+          <small class="availability"><i></i><%= profile.availability %></small>
+          <h1><%= profile.name %></h1>
+          <strong><%= profile.headline %></strong>
+          <p><%= profile.tagline %></p>
+          <div class="actions">
+            <% if (resume) { %>
+              <a class="button primary" href="<%= resume %>"><%- icons['file-text'] %> Résumé</a>
+            <% } %>
+            <a class="more" href="#contact">Contact <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          </div>
         </div>
       </div>
-      <img src="/images/<%= side === 'development' ? 'computer' : 'shield' %>.svg" width="540" height="450" alt="">
+      <div class="updates">
+        <h2>What’s new</h2>
+        <dl>
+          <% for (const update of profile.updates) { %>
+            <div>
+              <dt><%- icons[update.icon] %> <%= update.label %></dt>
+              <dd><%= update.text %></dd>
+            </div>
+          <% } %>
+        </dl>
+      </div>
     </section>
+    <%- include('partials/navigation') %>
+    <%- include('partials/about') %>
+    <%- include('partials/catalog') %>
+    <% if (side === 'development') { %>
+      <%- include('partials/services') %>
+    <% } %>
+    <%- include('partials/achievements') %>
+    <%- include('partials/contact') %>
   </main>
 <%- include('partials/footer') %>

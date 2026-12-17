@@ -1,0 +1,41 @@
+{
+  "name": "Keshav Sethi",
+  "photo": "",
+  "headline": "Computer Science at IIIT Una",
+  "tagline": "Full-stack developer & cybersecurity enthusiast",
+  "updates": [
+    { "icon": "code-xml", "label": "Building", "text": "An admin portal for this portfolio" },
+    { "icon": "book-open", "label": "Learning", "text": "Applied cryptography" },
+    { "icon": "sparkles", "label": "Recently", "text": "Added full-page snap scrolling" }
+  ],
+  "availability": "Available for work",
+  "development": {
+    "illustration": "computer",
+    "role": "Full-stack developer",
+    "intro": "I build web and mobile apps, from event dashboards to expense trackers that work offline.",
+    "bio": [
+      "I’m Keshav, a full-stack developer studying at IIIT Una. I work across web and mobile, from the first screen a user sees to the API and database behind it.",
+      "I’m especially interested in how apps handle everyday interruptions, like losing a connection halfway through a task."
+    ],
+    "contactIntro": "Have a web or mobile project in mind? I’m available for freelance work. Tell me who will use it, what they need to do and when you’d like to launch.",
+    "offerings": {
+      "Web apps": "Responsive websites, event schedules and dashboards for tracking inventory or orders.",
+      "Backend APIs": "Node.js APIs for product catalogs, shopping carts and order management.",
+      "Mobile apps": "React Native apps that let people record and review data offline."
+    }
+  },
+  "cybersecurity": {
+    "illustration": "shield",
+    "role": "Cybersecurity enthusiast",
+    "intro": "I explore how software checks data integrity and controls who can change a record.",
+    "bio": [
+      "I’m Keshav, a computer science student at IIIT Una specializing in cyber security. My coursework includes cryptography and mobile forensics.",
+      "I’m interested in how people can verify that data is intact and how software decides who can read or change it."
+    ],
+    "contactIntro": "Interested in collaborating on data integrity or access control? Let me know which project you’re looking at and what you want to explore.",
+    "offerings": {
+      "Data integrity": "Checking whether files remain intact after embedding and extraction.",
+      "Access control": "Modeling who can create, change or approve records in a shared system."
+    }
+  }
+}

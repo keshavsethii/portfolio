@@ -1,20 +1,24 @@
-<section id="work">
+<section id="projects">
   <div class="heading">
-    <h1><%= categories[category] %> projects<span>.</span></h1>
+    <% if (portfolio) { %>
+      <h2><%= categories[category] %> projects</h2>
+    <% } else { %>
+      <h1><%= categories[category] %> projects</h1>
+    <% } %>
   </div>
   <div class="projects">
     <% for (const project of projects) { %>
       <a class="project-card" href="/projects/<%= project.slug %>" data-dialog="quick-<%= project.slug %>">
         <%- include('../previews/' + project.preview) %>
-        <h3><%= project.title %> <svg aria-hidden="true"><use href="#arrow"/></svg></h3>
+        <strong><%= project.title %> <svg aria-hidden="true"><use href="#arrow"/></svg></strong>
         <small><%= project.type %></small>
       </a>
       <dialog id="quick-<%= project.slug %>" aria-labelledby="title-<%= project.slug %>">
         <form method="dialog">
           <small><%= project.type %></small>
-          <button class="icon-button" aria-label="Close project" autofocus>×</button>
+          <button class="icon-button" aria-label="Close project" autofocus><%- icons.x %></button>
         </form>
-        <h2 id="title-<%= project.slug %>"><%= project.title %><span>.</span></h2>
+        <h2 id="title-<%= project.slug %>"><%= project.title %></h2>
         <p><%= project.summary %></p>
         <small><%= project.stack.join(' · ') %></small>
         <div class="actions">
@@ -25,4 +29,6 @@
     <% } %>
   </div>
   <script src="/js/catalog.js" defer></script>
+  <script src="/js/gsap.min.js" defer></script>
+  <script src="/js/motion.js" defer></script>
 </section>
