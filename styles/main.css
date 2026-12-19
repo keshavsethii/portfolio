@@ -335,6 +335,17 @@
     @apply mt-8 flex flex-wrap gap-3;
   }
 
+  #message-form {
+    @apply m-0 mt-4 grid items-stretch justify-stretch gap-3 text-base;
+  }
+  #message-form label { @apply grid min-w-0 gap-1 text-sm font-semibold; }
+  #message-form input:not([hidden]), #message-form textarea {
+    @apply w-full min-w-0 rounded-lg border bg-transparent px-3 py-2 text-base font-normal;
+    border-color: var(--line);
+  }
+  #message-form p { @apply m-0 text-sm; color: var(--copy); }
+  #message-form button:disabled { opacity: .6; }
+
   .contact-links a {
     @apply max-w-full;
     overflow-wrap: anywhere;

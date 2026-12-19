@@ -69,6 +69,10 @@ async function start() {
   }
   if (admin?.production) app.set('trust proxy', 1);
   app.use('/admin', createAdmin(admin));
+  const { contact, mailer } = require('./routes/contact');
+  const send = mailer();
+  app.locals.directMail = Boolean(send);
+  app.use('/contact', contact(send, () => content.contact.email));
   app.get('/social/:key.png', async (request, response) => {
     const page = site.pages.find(p => p.key === request.params.key);
     if (!page) return response.sendStatus(404);

@@ -6,11 +6,12 @@
     <%- include('offerings') %>
   <% } %>
   <div class="contact-links">
+    <button id="write-message" class="button primary" aria-haspopup="dialog" hidden>Write a message</button>
     <% if (side === 'development' && contact.fiverr) { %>
       <a class="button" href="<%= contact.fiverr %>">Hire on Fiverr <svg aria-hidden="true"><use href="#arrow"/></svg></a>
     <% } %>
     <% if (contact.email) { %>
-      <a class="button primary" href="mailto:<%= contact.email %>">
+      <a class="button" href="mailto:<%= contact.email %>">
         <%- icons.mail %>
         <%= contact.email %>
       </a>
@@ -25,4 +26,22 @@
     <% } %>
     <a class="button" href="<%= contact.github %>"><svg aria-hidden="true"><use href="#git"/></svg> GitHub <svg aria-hidden="true"><use href="#arrow"/></svg></a>
   </div>
+  <dialog id="enquiry" aria-labelledby="enquiry-title">
+    <form method="dialog">
+      <small><%= categories[side] %></small>
+      <button class="icon-button" aria-label="Close message"><%- icons.x %></button>
+    </form>
+    <h2 id="enquiry-title">Get in touch</h2>
+    <% const direct = locals.directMail && !base; %>
+    <form id="message-form" method="post" action="/contact" data-email="<%= contact.email %>" data-direct="<%= Boolean(direct) %>">
+      <input type="hidden" name="side" value="<%= side %>">
+      <input type="text" name="website" tabindex="-1" autocomplete="off" hidden>
+      <label>Your name<input name="name" autocomplete="name" maxlength="80" required></label>
+      <label>Email<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+      <label>Message<textarea name="message" rows="4" maxlength="2000" required></textarea></label>
+      <p role="status"><%= base ? 'Preview only. Delivery is disabled.' : direct ? 'Replies will go to your email address.' : 'Review and send your message in your email app.' %></p>
+      <button class="button primary" <%= base ? 'disabled' : '' %>><%= direct ? 'Send message' : 'Open email app' %></button>
+    </form>
+  </dialog>
+  <script src="/js/contact.js" defer></script>
 </section>

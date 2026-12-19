@@ -70,6 +70,12 @@ For recovery, use a trusted snapshot. Configure the shell's `MONGODB_URI` for an
 
 Set `MONGODB_DB` to the verified name on the recovery server and use a fresh session secret. Check the owner account, both portfolio modes, draft, history and downloads before switching production. Keep the previous database available for rollback.
 
+### Contact form
+
+Both modes open a message dialog. Without SMTP settings the visitor reviews and sends the message in their own email app. Direct links remain available without JavaScript. Private previews disable form delivery.
+
+For server delivery set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER` and `SMTP_PASS` in the ignored environment file and restart. Port 465 uses implicit TLS. Other ports require STARTTLS. Set `SMTP_FROM` to a verified sender address if the username is not an email. Messages go to the published contact email and replies go to the visitor. The app does not store messages in MongoDB. Each server process allows five attempts per IP per 15 minutes.
+
 ### GitHub activity
 
 Both dashboard modes show the most recently pushed featured repository among the profile's 100 most recently pushed public repositories. Forks, archived repositories and hidden projects are excluded. The server refreshes the cache in the background on visits at most once every 15 minutes. On failure the last response is usable for 24 hours. With no matching data only the manually edited updates appear. No GitHub token is required.

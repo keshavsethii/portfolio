@@ -35,6 +35,31 @@ function request(server, path, cookie = '', body) {
   });
 }
 
+test('contact only sends validated messages to the published address and throttles retries', async () => {
+  const { contact, mailer } = require('../routes/contact');
+  const app = express();
+  const sent = [];
+  assert.equal(mailer({}), null);
+  app.use('/contact', contact(async msg => {
+    if (sent.length) throw new Error('offline');
+    sent.push(msg);
+  }, () => 'owner@example.com'));
+  const server = http.createServer(app);
+  const submit = fields => request(server, '/contact', '', {
+    type: 'application/json',
+    bytes: Buffer.from(JSON.stringify({ name: 'Visitor', email: 'user@example.com',
+      side: 'development', message: 'Hello', ...fields })),
+  });
+  assert.equal((await submit({ website: 'spam' })).status, 422);
+  assert.equal((await submit({ email: 'a@example.com\nCc: other@example.com' })).status, 422);
+  assert.equal((await submit({ message: '  ' })).status, 422);
+  assert.equal((await submit({ to: 'other@example.com' })).status, 202);
+  assert.equal(sent[0].to, 'owner@example.com');
+  assert.equal(sent[0].replyTo, 'user@example.com');
+  assert.equal((await submit({})).status, 502);
+  assert.equal((await submit({})).status, 429);
+});
+
 test('owner workflow keeps previews private and restores history to a draft', async () => {
   const docs = { published: await readFiles() };
   const images = new Map();
