@@ -42,6 +42,12 @@ function sections(data) {
     entries('Certification', data.certifications[side], [['name', 'Name'], ['issuer', 'Issuer'],
       ['year', 'Year', 'text', true], ['url', 'Credential link', 'url', true]]);
   }
+  const search = page('seo', 'Search & sharing');
+  data.seo ??= {};
+  for (const name of ['Development', 'Cybersecurity', 'Blockchain']) {
+    const target = data.seo[name.toLowerCase()] ??= {};
+    search(name, target, [['title', 'Page title', 'text', true], ['description', 'Description', 'area', true]]);
+  }
   for (const project of [...data.projects, { preview: 'generic', categories: ['development'] }]) {
     const fresh = !project.slug;
     page(fresh ? 'new' : 'project-' + project.slug, fresh ? '+ New project' : project.title)('Project details', project,
@@ -49,7 +55,8 @@ function sections(data) {
         ['title', 'Title'], ['type', 'Project type'], ['summary', 'Summary', 'area'],
         ['categories', 'Categories · development, cybersecurity or blockchain, one per line', 'lines'],
         ['stack', 'Stack · one per line', 'lines'], ['repository', 'Repository', 'url'],
-        ['markdown', 'Case study · Markdown', 'markdown']]);
+        ['markdown', 'Case study · Markdown', 'markdown'],
+        ['seoTitle', 'Search title', 'text', true], ['seoDescription', 'Search description', 'area', true]]);
   }
   return pages;
 }
@@ -112,7 +119,7 @@ module.exports = function editor(collection) {
       await next.validate();
     } catch (err) {
       if (err.name !== 'ValidationError') throw err;
-      return render(422, 'Check the required fields, email address and links.');
+      return render(422, 'Check the required fields, categories, links and field lengths.');
     }
     const document = next.toObject({ flattenMaps: true });
     if (!await saveDraft(collection, document, revision)) return conflict();

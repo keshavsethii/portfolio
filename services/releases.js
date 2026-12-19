@@ -5,7 +5,7 @@ const createPages = require('../routes/pages');
 const { isDeepStrictEqual } = require('node:util');
 
 function changes(data, live) {
-  return Object.keys(live).filter(key => !key.startsWith('_') && !isDeepStrictEqual(live[key], data[key]));
+  return Object.keys({ ...live, ...data }).filter(key => !key.startsWith('_') && !isDeepStrictEqual(live[key], data[key]));
 }
 
 async function current(collection) {

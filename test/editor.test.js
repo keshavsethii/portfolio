@@ -35,6 +35,8 @@ test('all editor forms save privately and reject stale or invalid changes', asyn
       for (const field of group.fields) body[field.name] = field.value;
     }
     if (id === 'shared') body.g0_name = 'Draft name';
+    if (id === 'seo') Object.assign(body, { g0_title: 'My portfolio', g1_description: 'Security work' });
+    if (id === 'project-acm-inventory') body.g0_seoTitle = 'Project metadata';
     if (id === 'new') Object.assign(body, {
       g0_slug: 'test-project', g0_title: 'Test', g0_type: 'App', g0_summary: 'Test app',
       g0_stack: 'Node', g0_repository: 'https://github.com/example/test', g0_markdown: 'Test',
@@ -49,6 +51,10 @@ test('all editor forms save privately and reject stale or invalid changes', asyn
     assert.equal(records.draft.__v, revision + 1);
   }
   assert.equal(records.draft.profile.name, 'Draft name');
+  const site = require('../services/site')(await require('../services/content')(records.draft));
+  assert.equal(site.metadata('/').title, 'My portfolio');
+  assert.equal(site.metadata('/cybersecurity').description, 'Security work');
+  assert.equal(site.metadata('/projects/acm-inventory').title, 'Project metadata');
   assert.equal(records.draft.projects.at(-1).slug, 'test-project');
   assert.equal(records.draft.certifications.cybersecurity.at(-1).issuer, 'Test');
   assert.deepEqual(records.published, await readFiles());

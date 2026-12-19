@@ -484,6 +484,23 @@
     @apply mt-1 text-sm font-semibold sm:text-base;
   }
 
+  .github-activity {
+    @apply mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 border-t pt-3 text-xs sm:text-sm;
+    border-color: var(--line);
+    color: var(--copy);
+  }
+  .github-activity strong { color: var(--ink); overflow-wrap: anywhere; }
+  .github-activity:hover strong { text-decoration: underline; }
+  .github-activity time { margin-left: auto; }
+  .github-activity svg { fill: currentColor; }
+  .github-activity svg:last-child { fill: none; stroke: currentColor; }
+  @media (max-width: 639px) {
+    #dashboard:has(.github-activity) { padding-block: .75rem; gap: 1rem; }
+    .updates:has(.github-activity) dl { gap: .6rem; }
+    .updates:has(.github-activity) h2 { margin-bottom: .6rem; }
+    .github-activity { margin-top: .6rem; padding-top: .5rem; }
+  }
+
   .about-title {
     @apply mb-5 flex items-center justify-between gap-3;
   }

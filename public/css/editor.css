@@ -30,7 +30,17 @@
 .project-row button:disabled { opacity: .3; }
 .review { padding-bottom: 4rem; }
 .review > div { min-width: 0; overflow-wrap: anywhere; }
-.editor-save { position: sticky; bottom: 0; justify-content: flex-end; border-top: 1px solid var(--line); margin-top: 1rem; }
+.editor-save { position: sticky; bottom: 0; justify-content: space-between; border-top: 1px solid var(--line); margin-top: 1rem; }
+#save-state, .field-length { font-size: .875rem; color: var(--copy); font-weight: 400; }
+.field-length { display: block; text-align: right; }
+.editor fieldset, .review > div > div { background: #fffdf8; border: 1px solid var(--line); border-radius: 1rem; padding: 1rem 1.25rem 1.4rem; }
+.editor legend { padding: 0 .5rem; }
+.review #resume { margin-top: 3rem; }
+.review #resume h2 { margin-bottom: .5rem; }
+.review .editor-bar { background: transparent; }
+@media (min-width: 741px) {
+  .editor aside { position: sticky; top: 1rem; max-height: calc(100dvh - 2rem); overflow-y: auto; }
+}
 .editor .notice { padding: .8rem; border-left: 4px solid var(--accent); margin-top: 1rem; background: white; }
 @media (max-width: 740px) {
   .editor { grid-template-columns: minmax(0, 1fr); }

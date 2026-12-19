@@ -18,6 +18,7 @@ module.exports = function createSite(content) {
       side: project.categories.includes('development') ? 'development' : 'cybersecurity',
       description: project.summary,
       title: project.title,
+      seo: { title: project.seoTitle, description: project.seoDescription },
     })),
   ];
 
@@ -32,11 +33,13 @@ module.exports = function createSite(content) {
     const route = path.toLowerCase().replace(/\/$/, '') || '/';
     const page = pages.find(item => item.path === (route === '/development' ? '/' : route));
     if (!page) return null;
+    const seo = page.seo || content.seo?.[page.key];
     return {
       ...page,
+      description: seo?.description || page.description,
       url: origin + page.path,
       image: origin + '/social/' + page.key + '.png',
-      title: (page.title || content.categories[page.key]) + ' — ' + content.profile.name,
+      title: seo?.title || (page.title || content.categories[page.key]) + ' — ' + content.profile.name,
     };
   }
 

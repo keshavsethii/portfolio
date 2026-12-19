@@ -56,6 +56,24 @@ Publishing requires a transaction-capable MongoDB deployment such as Atlas. Use 
 
 Run `npm test` for isolated form and Express workflow tests. These use simulated identity and storage. They do not publish to Atlas or open a listening port.
 
+### Résumé and search settings
+
+Under **Review & publish → Résumé**, upload a readable, unencrypted PDF up to 4 MiB. Download the saved draft to check it. The PDF takes precedence over the Contact & education link. Removing it restores the link, or hides the button if there is no link. Publish after review. Previous versions can retain older files.
+
+Use **Search & sharing** for the Development, Cybersecurity and Blockchain titles and descriptions. Project editors have their own search fields. Blank values use the existing defaults. Check the browser title and page source in the private preview. Search indexing is still controlled by the production settings.
+
+### Backups and recovery
+
+Run `npm run db:backup` from the project root with a snapshot-capable MongoDB connection. The command creates a timestamped folder under Git-ignored `backups/`. It contains unencrypted BSON for published content, drafts, history, media and owner identity. Sessions and environment secrets are excluded. Keep the folder private and copy it to encrypted storage outside this machine. Backups are manual.
+
+For recovery, use a trusted snapshot. Configure the shell's `MONGODB_URI` for an isolated recovery server with permission to create a database. Run `npm run db:restore -- snapshot-1234567890` using the actual folder name. The command checks file hashes, schemas and media references, writes a new randomly named recovery database and checks readback. Only use a database printed as verified. A failed run can leave a partial recovery database.
+
+Set `MONGODB_DB` to the verified name on the recovery server and use a fresh session secret. Check the owner account, both portfolio modes, draft, history and downloads before switching production. Keep the previous database available for rollback.
+
+### GitHub activity
+
+Both dashboard modes show the most recently pushed featured repository among the profile's 100 most recently pushed public repositories. Forks, archived repositories and hidden projects are excluded. The server refreshes the cache in the background on visits at most once every 15 minutes. On failure the last response is usable for 24 hours. With no matching data only the manually edited updates appear. No GitHub token is required.
+
 ## Production preparation
 
 Use a Render Node web service with the repository root as its working directory. Keep it separate from the existing domain until launch approval. Include the MongoDB media collection in backups.

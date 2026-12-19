@@ -32,6 +32,15 @@
             </div>
           <% } %>
         </dl>
+        <% if (locals.activity) { %>
+          <a class="github-activity" href="<%= activity.url %>">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#git"/></svg>
+            <span>GitHub push</span>
+            <strong><%= activity.title %></strong>
+            <time datetime="<%= activity.iso %>"><%= activity.date %></time>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow"/></svg>
+          </a>
+        <% } %>
       </div>
     </section>
     <%- include('partials/navigation') %>

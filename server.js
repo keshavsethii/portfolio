@@ -15,6 +15,7 @@ async function start() {
   let content = await loadContent(db ? await storage.readPublished() : undefined);
   let site = createSite(content);
   let pages = createPages(content);
+  require('./services/activity')(content);
   let version = -1;
   const cards = new Map();
   const app = express();

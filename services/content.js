@@ -2,7 +2,7 @@ const markdown = require('markdown-it')();
 const { loadPublished } = require('./storage');
 
 async function loadContent(source) {
-  const { projects: catalog, certifications, achievements, contact, background, profile } = source ?? await loadPublished();
+  const { projects: catalog, certifications, achievements, contact, background, profile, seo } = source ?? await loadPublished();
   const projects = catalog.filter(project => !project.hidden);
 
   function projectsFor(category) {
@@ -19,7 +19,7 @@ async function loadContent(source) {
       achievements: achievements[side],
       education: background.education,
       skills: background.skills[side],
-      resume: background.resume,
+      resume: background.resumePdf || background.resume,
       projects: projectsFor(side),
     };
   }
@@ -59,7 +59,8 @@ async function loadContent(source) {
     };
   }
 
-  return { profile, contact, categories, sections, credentialsLabel, projects, projectsFor, portfolioFor, caseStudy };
+  return { profile, contact, categories, sections, credentialsLabel, projects, projectsFor, portfolioFor, caseStudy,
+    resumePdf: background.resumePdf, seo };
 }
 
 module.exports = loadContent;

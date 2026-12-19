@@ -22,6 +22,7 @@
       <a href="#review">Review draft</a>
       <a href="#projects">Projects</a>
       <a href="#images">Images</a>
+      <a href="#resume">Résumé</a>
       <a href="#history">History</a>
     </aside>
     <div>
@@ -88,6 +89,25 @@
           <details><summary>Remove selected image</summary>
             <button class="button" name="action" value="remove">Restore default artwork</button>
           </details>
+        </form>
+      </div>
+      <div id="resume">
+        <h2>Résumé</h2>
+        <p>An uploaded PDF takes priority over the link in Contact &amp; education.</p>
+        <% if (data.background.resumePdf) { %>
+          <a class="more" href="/admin/preview<%= data.background.resumePdf %>">Download saved PDF ↓</a>
+        <% } else if (data.background.resume) { %>
+          <a class="more" href="<%= data.background.resume %>" target="_blank" rel="noopener">View linked résumé ↗</a>
+        <% } %>
+        <form method="post" action="/admin/resume" enctype="multipart/form-data">
+          <% tokens() %>
+          <label>PDF up to 4 MiB<input name="pdf" type="file" required accept="application/pdf"></label>
+          <button class="button primary" name="action" value="upload">Save PDF to draft</button>
+          <% if (data.background.resumePdf) { %>
+            <details><summary>Remove uploaded PDF</summary>
+              <button class="button" name="action" value="remove" formnovalidate>Confirm removal from draft</button>
+            </details>
+          <% } %>
         </form>
       </div>
       <div id="history">

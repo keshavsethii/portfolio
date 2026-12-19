@@ -102,6 +102,25 @@ test('owner workflow keeps previews private and restores history to a draft', as
   assert.equal((await upload('invalid')).status, 422);
   const png = await sharp({ create: { width: 20, height: 20, channels: 3, background: 'blue' } }).png().toBuffer();
   assert.equal((await upload(png)).status, 303);
+  const uploadPdf = async bytes => {
+    const form = new FormData();
+    form.set('csrf', csrf);
+    form.set('action', 'upload');
+    form.set('revision', String(docs.draft.__v));
+    form.set('pdf', new Blob([bytes], { type: 'application/pdf' }), 'resume.pdf');
+    const response = new Response(form);
+    return request(server, '/admin/resume', cookie, {
+      type: response.headers.get('content-type'), bytes: Buffer.from(await response.arrayBuffer()),
+    });
+  };
+  assert.equal((await uploadPdf(png)).status, 422);
+  const pdf = await require('pdf-lib').PDFDocument.create();
+  pdf.addPage();
+  assert.equal((await uploadPdf(await pdf.save())).status, 303);
+  const resume = docs.draft.background.resumePdf;
+  assert.equal((await get(resume)).status, 404);
+  assert.equal((await get('/admin/preview' + resume)).status, 200);
+  assert.ok((await get('/admin/preview/development')).text.includes('/admin/preview' + resume));
   const path = docs.draft.profile.photo;
   assert.equal((await get(path)).status, 404);
   assert.equal((await get('/admin/preview' + path)).status, 200);
@@ -115,6 +134,7 @@ test('owner workflow keeps previews private and restores history to a draft', as
   assert.equal((await submit({ action: 'publish', confirm: 'publish' })).status, 303);
   assert.equal(publicContent.caseStudy(slug), null);
   assert.equal((await get(path)).status, 200);
+  assert.equal((await get(resume)).status, 200);
   assert.equal((await get('/admin/release')).status, 200);
   assert.equal((await submit({ action: 'restore', confirm: 'restore', version: 'release-0' })).status, 303);
   assert.equal(publicContent.caseStudy(slug), null);
@@ -122,8 +142,53 @@ test('owner workflow keeps previews private and restores history to a draft', as
   assert.equal((await submit({ action: 'publish', confirm: 'publish' })).status, 303);
   assert.ok(publicContent.caseStudy(slug));
   assert.equal((await get(path)).status, 404);
+  assert.equal((await get(resume)).status, 404);
+  assert.equal(publicContent.portfolioFor('development').resume, docs.published.background.resume);
   assert.equal((await submit({ action: 'delete', slug, confirm: slug })).status, 303);
   assert.equal((await get('/admin/preview/projects/' + slug)).status, 404);
   assert.equal((await request(server, '/admin/logout', cookie, { csrf })).status, 303);
   assert.equal((await get('/admin/release')).status, 303);
+});
+
+test('invalid sign-ins and revoked owner sessions cannot read or change drafts', async () => {
+  const app = express();
+  app.set('view engine', 'ejs');
+  let allowed = true;
+  let checks = 0;
+  app.use('/admin', createAdmin({
+    secret: 'isolated-test-session',
+    async authorization() {
+      return { url: '/test', pending: { state: 'expected', expires: Date.now() + 60000 } };
+    },
+    async verify(code) {
+      checks++;
+      return code === 'owner' ? 'owner' : null;
+    },
+    async isOwner(subject) { return allowed && subject === 'owner'; },
+    portfolios: { findOne: async ({ _id }) => _id === 'published' ? readFiles() : null },
+  }));
+  const server = http.createServer(app);
+  const start = () => request(server, '/admin/auth/google');
+  const callback = (cookie, code, state = 'expected') =>
+    request(server, '/admin/auth/google/callback?code=' + code + '&state=' + state, cookie);
+  const pending = await start();
+  assert.equal((await callback(pending.cookie, 'owner', 'wrong')).status, 403);
+  assert.equal(checks, 0);
+  assert.equal((await callback(pending.cookie, 'other')).status, 403);
+  assert.equal((await callback(pending.cookie, 'owner')).status, 403);
+  assert.equal(checks, 1);
+  const login = await start();
+  const { cookie } = await callback(login.cookie, 'owner');
+  assert.notEqual(cookie, login.cookie);
+  assert.equal((await request(server, '/admin', login.cookie)).status, 303);
+  const editor = await request(server, '/admin', cookie);
+  assert.equal(editor.status, 200);
+  const csrf = editor.text.match(/name="csrf" value="([^"]+)"/)[1];
+  allowed = false;
+  for (const path of ['/admin', '/admin/preview/development', '/admin/preview/media/test', '/admin/release']) {
+    assert.equal((await request(server, path, cookie)).status, 303);
+  }
+  for (const path of ['/admin/edit/shared', '/admin/resume', '/admin/image', '/admin/release']) {
+    assert.equal((await request(server, path, cookie, { csrf })).status, 303);
+  }
 });

@@ -6,6 +6,7 @@
   <title><%= page.title %> | Portfolio editor</title>
   <link rel="stylesheet" href="/css/style.css">
   <link rel="stylesheet" href="/css/editor.css">
+  <script src="/js/editor.js" defer></script>
 </head>
 <body data-side="<%= page.id %>">
   <div class="editor-bar">
@@ -20,26 +21,31 @@
   <main class="editor">
     <aside aria-label="Edit portfolio">
       <small>Portfolio</small>
-      <a href="/admin/release#projects">Manage projects</a>
-      <a href="/admin/release#images">Images</a>
       <% pages.forEach(item => { %>
-        <% if (item === pages[4]) { %><small>Projects</small><% } %>
+        <% if (item === pages[5]) { %>
+          <small>Media</small>
+          <a href="/admin/release#images">Images</a>
+          <a href="/admin/release#resume">Résumé PDF</a>
+          <small>Projects</small>
+          <a href="/admin/release#projects">Manage projects</a>
+        <% } %>
         <a href="/admin/edit/<%= item.id %>" aria-current="<%= item === page ? 'page' : 'false' %>"><%= item.title %></a>
       <% }) %>
     </aside>
     <form method="post" action="/admin/edit/<%= page.id %>">
       <input type="hidden" name="csrf" value="<%= csrf %>">
       <input type="hidden" name="revision" value="<%= revision %>">
-      <small>Private draft · Revision <%= revision %></small>
+      <small><%= revision ? 'Private draft · Revision ' + revision : 'Published version' %></small>
       <h1><%= page.title %></h1>
-      <p>Save before switching sections. Drafts stay private.</p>
+      <p><%= page.id === 'seo' ? 'Leave fields blank to use automatic titles and descriptions. Edit project metadata in each project.' : 'Save before switching sections. Drafts stay private.' %></p>
       <% if (message) { %><p class="notice" role="<%= error ? 'alert' : 'status' %>"><%= message %></p><% } %>
       <% for (const group of page.groups) { %>
         <fieldset>
           <legend><%= group.heading %></legend>
           <% for (const field of group.fields) {
             const required = !field.optional && !group.append;
-            const limit = field.type === 'markdown' ? 60000 : 3000;
+            const seo = page.id === 'seo' || field.key.startsWith('seo');
+            const limit = seo ? (field.type === 'area' ? 300 : 100) : field.type === 'markdown' ? 60000 : 3000;
           %>
             <label><%= field.label %><%= field.optional ? ' (optional)' : '' %>
               <% if (['lines', 'area', 'markdown'].includes(field.type)) { %>
@@ -51,7 +57,7 @@
           <% } %>
         </fieldset>
       <% } %>
-      <div class="editor-save"><button class="button primary">Save draft</button></div>
+      <div class="editor-save"><span role="status" id="save-state">No unsaved changes</span><button class="button primary">Save draft</button></div>
     </form>
   </main>
 </body>

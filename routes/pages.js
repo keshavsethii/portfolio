@@ -1,11 +1,12 @@
 const express = require('express');
+const activity = require('../services/activity');
 
 module.exports = function createPages(content) {
   const pages = express.Router();
 
   pages.use((request, response, next) => {
     response.locals.base = request.baseUrl;
-    if (request.baseUrl) response.locals.meta = null;
+    if (request.baseUrl) response.locals.meta = require('../services/site')(content).metadata(request.path);
     response.locals.profile = content.profile;
     response.locals.contact = content.contact;
     response.locals.credentialsLabel = content.credentialsLabel;
@@ -23,7 +24,10 @@ module.exports = function createPages(content) {
       if (request.path === '/' && ['blockchain', 'cybersecurity'].includes(request.query.category)) {
         return response.redirect(request.baseUrl + '/' + request.query.category);
       }
-      response.render('home', content.portfolioFor(side));
+      const options = content.portfolioFor(side);
+      options.activity = activity(content, Boolean(request.baseUrl));
+      if (options.resume?.startsWith('/media/')) options.resume = request.baseUrl + options.resume;
+      response.render('home', options);
     });
 
     for (const key of Object.keys(content.sections)) {

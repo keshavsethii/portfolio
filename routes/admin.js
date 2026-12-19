@@ -60,7 +60,7 @@ module.exports = function createAdmin(config) {
     if (!subject || !await config.isOwner(subject)) return response.redirect(303, '/admin/login');
     next();
   });
-  router.post('/image', express.raw({ type: 'multipart/form-data', limit: '4200kb' }), async (req, res, next) => {
+  router.post(['/image', '/resume'], express.raw({ type: 'multipart/form-data', limit: '4200kb' }), async (req, res, next) => {
     if (!Buffer.isBuffer(req.body)) return res.sendStatus(415);
     try {
       const form = await new Response(req.body, { headers: { 'Content-Type': req.get('Content-Type') } }).formData();

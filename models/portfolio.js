@@ -20,6 +20,8 @@ const focus = record({
 });
 
 const project = record({
+  seoTitle: { type: String, maxlength: 100 },
+  seoDescription: { type: String, maxlength: 300 },
   hidden: Boolean,
   cover: { type: String, match: /^\/media\/[a-f0-9]{64}$/ },
   alt: String,
@@ -51,10 +53,13 @@ const schema = new mongoose.Schema({
     ...modes({ type: focus, required: true }),
   },
   background: {
+    resumePdf: { type: String, match: /^\/media\/[a-f0-9]{64}$/ },
     resume: link,
     education: [record({ title: text, organization: text, dates: text })],
     skills: modes({ type: Map, of: list, required: true }),
   },
+  seo: Object.fromEntries(['development', 'cybersecurity', 'blockchain'].map(key =>
+    [key, { title: { type: String, maxlength: 100 }, description: { type: String, maxlength: 300 } }])),
   contact: {
     email: { ...text, match: /^[^\s@]+@[^\s@]+\.[^\s@]+$/ },
     github: { ...link, required: true },
