@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Portfolio admin</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <main class="mx-auto max-w-lg py-24">
+    <small>KS / PRIVATE</small>
+    <h1 class="text-4xl">Portfolio admin</h1>
+    <% if (state === 'disabled') { %>
+      <p>Admin sign-in is not configured.</p>
+    <% } else { %>
+      <% if (state === 'denied') { %>
+        <p role="alert">Sign-in failed. Try again with the owner account.</p>
+      <% } else { %>
+        <p>Only the portfolio owner can sign in.</p>
+      <% } %>
+      <a class="button primary" href="/admin/auth/google">Continue with Google</a>
+    <% } %>
+    <div class="mt-8"><a class="more" href="/">← Back to portfolio</a></div>
+  </main>
+</body>
+</html>

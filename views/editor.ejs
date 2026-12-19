@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= page.title %> | Portfolio editor</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/editor.css">
+</head>
+<body data-side="<%= page.id %>">
+  <div class="editor-bar">
+    <strong>KS / Portfolio editor</strong>
+    <a href="/admin/preview/<%= page.id === 'cybersecurity' ? 'cybersecurity' : page.id.startsWith('project-') && !page.groups[0].target.hidden ? 'projects/' + page.id.slice(8) : 'development' %>" target="_blank" rel="noopener">Preview ↗</a>
+    <a class="button primary" href="/admin/release">Review & publish</a>
+    <form method="post" action="/admin/logout">
+      <input type="hidden" name="csrf" value="<%= csrf %>">
+      <button>Sign out</button>
+    </form>
+  </div>
+  <main class="editor">
+    <aside aria-label="Edit portfolio">
+      <small>Portfolio</small>
+      <a href="/admin/release#projects">Manage projects</a>
+      <a href="/admin/release#images">Images</a>
+      <% pages.forEach(item => { %>
+        <% if (item === pages[4]) { %><small>Projects</small><% } %>
+        <a href="/admin/edit/<%= item.id %>" aria-current="<%= item === page ? 'page' : 'false' %>"><%= item.title %></a>
+      <% }) %>
+    </aside>
+    <form method="post" action="/admin/edit/<%= page.id %>">
+      <input type="hidden" name="csrf" value="<%= csrf %>">
+      <input type="hidden" name="revision" value="<%= revision %>">
+      <small>Private draft · Revision <%= revision %></small>
+      <h1><%= page.title %></h1>
+      <p>Save before switching sections. Drafts stay private.</p>
+      <% if (message) { %><p class="notice" role="<%= error ? 'alert' : 'status' %>"><%= message %></p><% } %>
+      <% for (const group of page.groups) { %>
+        <fieldset>
+          <legend><%= group.heading %></legend>
+          <% for (const field of group.fields) {
+            const required = !field.optional && !group.append;
+            const limit = field.type === 'markdown' ? 60000 : 3000;
+          %>
+            <label><%= field.label %><%= field.optional ? ' (optional)' : '' %>
+              <% if (['lines', 'area', 'markdown'].includes(field.type)) { %>
+                <textarea name="<%= field.name %>" rows="<%= field.type === 'markdown' ? 18 : 4 %>" maxlength="<%= limit %>" <%= required ? 'required' : '' %>><%= field.value %></textarea>
+              <% } else { %>
+                <input name="<%= field.name %>" type="<%= field.type %>" value="<%= field.value %>" maxlength="<%= limit %>" <%= required ? 'required' : '' %>>
+              <% } %>
+            </label>
+          <% } %>
+        </fieldset>
+      <% } %>
+      <div class="editor-save"><button class="button primary">Save draft</button></div>
+    </form>
+  </main>
+</body>
+</html>

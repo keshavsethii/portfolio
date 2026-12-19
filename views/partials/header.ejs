@@ -33,7 +33,8 @@
   </svg>
   <a class="skip-link" href="#main">Skip to content</a>
   <header>
-    <a class="logo" href="/<%= side %>" aria-label="<%= profile.name %> home">KS</a>
+    <a class="logo" href="<%= base %>/<%= side %>" aria-label="<%= profile.name %> home">KS</a>
+    <% if (base) { %><a class="more" href="/admin/release">Draft · Review</a><% } %>
     <div class="controls">
       <button id="theme" class="icon-button" aria-label="Dark mode" aria-pressed="false" hidden>
         <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></svg>

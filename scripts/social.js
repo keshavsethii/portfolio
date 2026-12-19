@@ -1,8 +1,8 @@
 const path = require('node:path');
 const fs = require('node:fs/promises');
 const sharp = require('sharp');
-const { profile, categories } = require('../services/content');
-const { pages, origin } = require('../services/site');
+const loadContent = require('../services/content');
+const createSite = require('../services/site');
 
 const output = path.join(__dirname, '../public/social');
 
@@ -11,8 +11,15 @@ function escapeXml(text) {
 }
 
 async function generate() {
+  const content = await loadContent();
+  const { pages, origin } = createSite(content);
   await fs.mkdir(output, { recursive: true });
   for (const page of pages) {
+    await fs.writeFile(path.join(output, page.key + '.png'), await renderCard(content, page, origin));
+  }
+}
+
+async function renderCard({ profile, categories }, page, origin) {
     const mode = profile[page.side];
     const title = page.title || (page.key === 'blockchain' ? categories.blockchain : profile.name);
     const label = page.title || page.key === 'blockchain' ? profile.name : mode.role;
@@ -32,12 +39,11 @@ async function generate() {
     </svg>`);
     const artwork = path.join(__dirname, '../public/images', mode.illustration + '.svg');
     const image = await sharp(artwork).resize(440).png().toBuffer();
-    await sharp(canvas).composite([{ input: image, top: 148, left: 710 }])
-      .png().toFile(path.join(output, page.key + '.png'));
-  }
+    return sharp(canvas).composite([{ input: image, top: 148, left: 710 }]).png().toBuffer();
 }
 
-generate().catch(error => {
-  console.error(error);
+module.exports = renderCard;
+if (require.main === module) generate().catch(error => {
+  console.error(error.message);
   process.exitCode = 1;
 });

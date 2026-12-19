@@ -1,7 +1,7 @@
 <div class="toolbar">
   <% const security = side === 'cybersecurity'; %>
   <% const suffix = section === 'dashboard' ? '' : '#' + section; %>
-  <form class="mode" action="/<%= security ? 'development' : 'cybersecurity' %><%= suffix %>">
+  <form class="mode" action="<%= base %>/<%= security ? 'development' : 'cybersecurity' %><%= suffix %>">
     <button type="submit" role="switch" aria-label="Security mode" aria-checked="<%= security %>">
       <b>Development</b>
       <i aria-hidden="true"></i>
@@ -12,7 +12,7 @@
     <% for (const [key, label] of Object.entries(sections)) { %>
       <% if (key === 'services' && security) continue; %>
       <% const text = key === 'achievements' ? credentialsLabel(side) : label; %>
-      <a href="<%= portfolio ? '' : '/' + side %>#<%= key === 'dashboard' ? 'top' : key %>" <% if (key === section) { %>aria-current="location"<% } %>><%= text %></a>
+      <a href="<%= portfolio ? '' : base + '/' + side %>#<%= key === 'dashboard' ? 'top' : key %>" <% if (key === section) { %>aria-current="location"<% } %>><%= text %></a>
     <% } %>
   </nav>
 </div>

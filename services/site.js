@@ -1,5 +1,3 @@
-const content = require('./content');
-
 const configured = process.env.SITE_URL?.trim();
 const address = new URL(configured || 'https://keshavsethi.app');
 if (configured && (address.protocol !== 'https:' || address.username || address.password ||
@@ -9,36 +7,38 @@ if (configured && (address.protocol !== 'https:' || address.username || address.
 
 const origin = address.origin;
 const published = process.env.PUBLIC_SITE === 'true' && process.env.NODE_ENV === 'production';
-const pages = [
-  { path: '/', key: 'development', side: 'development', description: content.profile.development.intro },
-  { path: '/cybersecurity', key: 'cybersecurity', side: 'cybersecurity', description: content.profile.cybersecurity.intro },
-  { path: '/blockchain', key: 'blockchain', side: 'cybersecurity', description: 'Explore Ethereum projects covering product tracking, role permissions and public audit trails.' },
-  ...content.projects.map(project => ({
-    path: '/projects/' + project.slug,
-    key: project.slug,
-    side: project.categories.includes('development') ? 'development' : 'cybersecurity',
-    description: project.summary,
-    title: project.title,
-  })),
-];
+module.exports = function createSite(content) {
+  const pages = [
+    { path: '/', key: 'development', side: 'development', description: content.profile.development.intro },
+    { path: '/cybersecurity', key: 'cybersecurity', side: 'cybersecurity', description: content.profile.cybersecurity.intro },
+    { path: '/blockchain', key: 'blockchain', side: 'cybersecurity', description: 'Explore Ethereum projects covering product tracking, role permissions and public audit trails.' },
+    ...content.projects.map(project => ({
+      path: '/projects/' + project.slug,
+      key: project.slug,
+      side: project.categories.includes('development') ? 'development' : 'cybersecurity',
+      description: project.summary,
+      title: project.title,
+    })),
+  ];
 
-const sitemap = [
-  '<?xml version="1.0" encoding="UTF-8"?>',
-  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-  ...pages.map(page => '  <url><loc>' + origin + page.path + '</loc></url>'),
-  '</urlset>',
-].join('\n');
+  const sitemap = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ...pages.map(page => '  <url><loc>' + origin + page.path + '</loc></url>'),
+    '</urlset>',
+  ].join('\n');
 
-function metadata(path) {
-  const route = path.toLowerCase().replace(/\/$/, '') || '/';
-  const page = pages.find(item => item.path === (route === '/development' ? '/' : route));
-  if (!page) return null;
-  return {
-    ...page,
-    url: origin + page.path,
-    image: origin + '/social/' + page.key + '.png',
-    title: (page.title || content.categories[page.key]) + ' — ' + content.profile.name,
-  };
-}
+  function metadata(path) {
+    const route = path.toLowerCase().replace(/\/$/, '') || '/';
+    const page = pages.find(item => item.path === (route === '/development' ? '/' : route));
+    if (!page) return null;
+    return {
+      ...page,
+      url: origin + page.path,
+      image: origin + '/social/' + page.key + '.png',
+      title: (page.title || content.categories[page.key]) + ' — ' + content.profile.name,
+    };
+  }
 
-module.exports = { origin, published, pages, sitemap, metadata };
+  return { origin, published, pages, sitemap, metadata };
+};

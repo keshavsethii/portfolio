@@ -6,6 +6,9 @@
     "node": ">=22"
   },
   "scripts": {
+    "test": "node --test",
+    "db:check": "node scripts/seed.js --dry-run",
+    "db:seed": "node scripts/seed.js",
     "dev": "npm run build && node --watch server.js",
     "build": "tailwindcss -i ./styles/main.css -o ./public/css/style.css --minify && node scripts/social.js",
     "watch:css": "tailwindcss -i ./styles/main.css -o ./public/css/style.css --watch",
@@ -14,15 +17,20 @@
   "dependencies": {
     "@fontsource-variable/space-grotesk": "^5.3.1",
     "compression": "^1.8.2",
+    "connect-mongo": "^6.0.0",
     "ejs": "^3.1.10",
     "express": "^5.2.1",
+    "express-rate-limit": "^8.7.6",
+    "express-session": "^1.19.0",
+    "google-auth-library": "^11.4.1",
     "gsap": "^3.15.1",
     "helmet": "^9.0.0",
     "lucide-static": "^1.92.0",
-    "markdown-it": "^15.1.0"
+    "markdown-it": "^15.1.0",
+    "mongoose": "^9.13.6",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
-    "sharp": "^0.35.6",
     "tailwindcss": "^3.4.19"
   }
 }

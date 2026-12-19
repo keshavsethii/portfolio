@@ -1,0 +1,5 @@
+<% if (project.cover) { %>
+  <img class="preview object-cover w-full" src="<%= base + project.cover %>" alt="<%= project.alt %>">
+<% } else { %>
+  <%- include('../previews/' + project.preview, { project }) %>
+<% } %>

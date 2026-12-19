@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Review portfolio | KS</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/editor.css">
+</head>
+<body>
+  <div class="editor-bar">
+    <strong>KS / Review portfolio</strong>
+    <a href="/admin">← Editor</a>
+    <a href="/" target="_blank" rel="noopener">Live site ↗</a>
+  </div>
+  <% function tokens() { %>
+    <input type="hidden" name="csrf" value="<%= csrf %>">
+    <input type="hidden" name="revision" value="<%= revision %>">
+  <% } %>
+  <main class="editor review">
+    <aside>
+      <a href="#review">Review draft</a>
+      <a href="#projects">Projects</a>
+      <a href="#images">Images</a>
+      <a href="#history">History</a>
+    </aside>
+    <div>
+      <div id="review">
+        <small><%= revision ? 'Private draft · Revision ' + revision : 'Published version' %></small>
+        <h1>Review portfolio</h1>
+        <% if (result === 'published' || result === 'saved') { %>
+          <p class="notice" role="status"><%= result === 'published' ? 'Portfolio published' : 'Draft saved' %></p>
+        <% } %>
+        <div class="editor-bar">
+          <a class="button" href="/admin/preview/development" target="_blank" rel="noopener">Development ↗</a>
+          <a class="button" href="/admin/preview/cybersecurity" target="_blank" rel="noopener">Cybersecurity ↗</a>
+        </div>
+        <% if (changed.length) { %>
+          <p>Changes in <%= changed.join(', ') %></p>
+          <form method="post" action="/admin/release">
+            <% tokens() %>
+            <label><input type="checkbox" name="confirm" value="publish" required> Replace both public modes with this draft</label>
+            <button class="button primary" name="action" value="publish">Publish revision <%= revision %></button>
+          </form>
+        <% } else { %>
+          <p>No unpublished changes</p>
+        <% } %>
+      </div>
+      <div id="projects">
+        <div class="editor-bar"><strong>Projects</strong><a class="button" href="/admin/edit/new">+ Add project</a></div>
+        <% data.projects.forEach((p, i) => { %>
+          <form method="post" action="/admin/release" class="project-row">
+            <% tokens() %>
+            <input type="hidden" name="slug" value="<%= p.slug %>">
+            <div class="editor-bar">
+              <strong><a href="/admin/edit/project-<%= p.slug %>"><%= p.title %> ↗</a></strong>
+              <button name="action" value="up" aria-label="Move <%= p.title %> up" <%= i ? '' : 'disabled' %>>↑</button>
+              <button name="action" value="down" aria-label="Move <%= p.title %> down" <%= i === data.projects.length - 1 ? 'disabled' : '' %>>↓</button>
+              <button name="action" value="visibility"><%= p.hidden ? 'Show' : 'Hide' %></button>
+            </div>
+            <small><%= p.hidden ? 'Hidden · ' : '' %><%= p.categories.join(' / ') %></small>
+            <% if (data.projects.length > 1) { %>
+              <details>
+                <summary>Delete project</summary>
+                <label>Type <%= p.slug %> to remove this project from the draft<input name="confirm" autocomplete="off"></label>
+                <button class="button" name="action" value="delete">Confirm deletion</button>
+              </details>
+            <% } %>
+          </form>
+        <% }) %>
+      </div>
+      <div id="images">
+        <h2>Images</h2>
+        <p>Choose a JPEG, PNG or WebP up to 4 MB. Save the image to preview it privately.</p>
+        <form method="post" action="/admin/image" enctype="multipart/form-data">
+          <% tokens() %>
+          <label>Image location
+            <select name="target">
+              <option value="profile">Profile portrait</option>
+              <% for (const p of data.projects) { %>
+                <option value="project-<%= p.slug %>"><%= p.title %> · cover</option>
+              <% } %>
+            </select>
+          </label>
+          <label>Image<input type="file" name="image" accept="image/png,image/jpeg,image/webp"></label>
+          <label>Description for screen readers (required for covers)<input name="alt" maxlength="200"></label>
+          <button class="button primary" name="action" value="upload">Save image</button>
+          <details><summary>Remove selected image</summary>
+            <button class="button" name="action" value="remove">Restore default artwork</button>
+          </details>
+        </form>
+      </div>
+      <div id="history">
+        <h2>History</h2>
+        <% if (!history.length) { %><p>Previous versions will appear here after you publish.</p><% } %>
+        <% for (const item of history) { %>
+          <form method="post" action="/admin/release">
+            <% tokens() %>
+            <input type="hidden" name="version" value="<%= item._id %>">
+            <label><input type="checkbox" name="confirm" value="restore" required> Replace my draft with version <%= item._id.slice(8) %>, archived <%= item.archivedAt.toUTCString() %></label>
+            <button class="button" name="action" value="restore">Restore as draft</button>
+          </form>
+        <% } %>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

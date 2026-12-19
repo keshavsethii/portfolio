@@ -4,7 +4,7 @@
       <div class="identity">
         <div class="portrait">
           <% if (profile.photo) { %>
-            <img src="<%= profile.photo %>" width="256" height="256" alt="<%= profile.name %>">
+            <img src="<%= profile.photo.startsWith('/media/') ? base + profile.photo : profile.photo %>" width="256" height="256" alt="<%= profile.name %>">
           <% } else { %>
             <b aria-hidden="true">KS</b>
           <% } %>

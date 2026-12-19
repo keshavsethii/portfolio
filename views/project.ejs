@@ -1,17 +1,17 @@
 <%- include('partials/header') %>
   <main id="main" tabindex="-1">
     <article class="case-study">
-      <a class="more" href="/<%= side %>#projects">← Back to projects</a>
+      <a class="more" href="<%= base %>/<%= side %>#projects">← Back to projects</a>
       <h1><%= project.title %></h1>
       <p><%= project.summary %></p>
       <div class="topics">
         <% for (const slug of project.categories) { %>
-          <a href="/<%= slug %><%= slug === 'blockchain' ? '' : '#projects' %>"><%= categories[slug] %></a>
+          <a href="<%= base %>/<%= slug %><%= slug === 'blockchain' ? '' : '#projects' %>"><%= categories[slug] %></a>
         <% } %>
       </div>
       <figure>
-        <%- include('previews/' + project.preview) %>
-        <figcaption>Concept mockup · <%= project.stack.join(' · ') %></figcaption>
+        <%- include('partials/cover', { project }) %>
+        <figcaption><%= project.stack.join(' · ') %></figcaption>
       </figure>
       <%- article %>
       <a class="button primary" href="<%= project.repository %>">View on GitHub <svg aria-hidden="true"><use href="#arrow"/></svg></a>

@@ -17,9 +17,48 @@ For a production-style start, run `npm run build` followed by `npm start`. Build
 - For each project, use a unique lowercase hyphenated slug in `data/projects.json`, a matching Markdown file under `content/projects` and a trusted preview template under `views/previews`. Keep public links and résumé details suitable for publication.
 - The sitemap uses the project catalog. The canonical Development URL is the root. Old section URLs redirect to anchors.
 
+## MongoDB and Mongoose
+
+Without `MONGODB_URI` the portfolio reads local JSON and Markdown. With it, the build and server read the published MongoDB snapshot. A failed connection or missing record stops startup instead of silently showing older files.
+
+1. Run `npm run db:check` to validate the source files offline.
+2. For Atlas, create a database user with read/write access only to the portfolio database and allow the connecting machine's IP. Copy `.env.example` to `.env` if you have no local environment file yet.
+3. Put the connection string in `MONGODB_URI` and set `MONGODB_DB` to a dedicated database name. It defaults to `portfolio` and overrides the database name in the URI. Keep credentials out of Git and chat.
+4. Run `npm run db:seed` once. It inserts the versioned `published` document into `portfolios` only when absent. Repeating the command preserves existing edits. Keep the source files as a baseline and back up persistent data separately.
+5. Run `npm run build` and `npm start`. Use the same database settings in both environments. Admin publishing refreshes the running server and its social cards. Restart after manual database edits. Clear `MONGODB_URI` and rebuild to switch back to file mode.
+
+The single document holds public content and case-study text together. Media files, future owner credentials and sessions stay outside it. Port 3000 is reserved for Express during normal use.
+
+## Owner sign-in
+
+The private entry point is `/admin`. There is no public registration. The portal returns 503 until MongoDB, the owner email, Google OAuth credentials and a session secret are configured.
+
+1. In [Google Auth Platform](https://console.cloud.google.com/auth/clients), configure the app audience and branding. For an external app in testing, include your owner account as a test user.
+2. Create a **Web application** OAuth client. Add the exact authorized redirect URI `http://localhost:3000/admin/auth/google/callback` for development. Use a separate production client with `https://keshavsethi.app/admin/auth/google/callback` after the portfolio has control of the domain.
+3. Keep the existing MongoDB settings. Add `ADMIN_EMAIL=ks.keshavsethi@gmail.com`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `SESSION_SECRET` to the ignored local `.env`. Generate a fresh session secret with `node -e "console.log(require('node:crypto').randomBytes(48).toString('hex'))"`. Never post secrets or commit this file.
+4. Restart with `npm start`, open `http://localhost:3000/admin` and sign in. Use development mode locally. Production uses the HTTPS site origin, secure cookies and one trusted reverse proxy. Limit direct access to the origin behind that proxy.
+
+Only the configured verified Google email can claim the singleton owner record. The first successful sign-in binds Google's subject identifier in `adminOwners`. Changing the email setting alone cannot transfer access. The login uses only the openid and email scopes. No OAuth tokens are retained. Sessions in `adminSessions` expire after 30 minutes. Use Sign out to end the current session.
+
+If access is lost, recover the original Google account first. For a deliberate account transfer, stop the service, back up the database, rotate the session secret, revoke existing sessions and have the database administrator verify and reset the owner binding before configuring the replacement account. There is no public reset route.
+
+### Editing private drafts
+
+Open `/admin` and choose a section or an existing project. Save before switching sections. The first save copies published content into a separate `draft` document in the same MongoDB collection. Each save checks the revision across all sections. If a second tab saves first, copy your changes and reopen the editor before retrying. The public site reads only `published`.
+
+1. Use **New project** to create a permanent URL slug. Enter one category per line, including development or cybersecurity. Use Markdown for the case study. Raw HTML is disabled.
+2. Open **Review & publish** to reorder, hide, show or remove projects. Hiding also removes the direct project page and sitemap entry when published. Deleting requires typing the slug. Keep a separate copy of unpublished work before deleting it.
+3. Under **Images**, choose a portrait or project cover and upload a JPEG, PNG or WebP up to 4 MiB and 20 megapixels. Add a description for covers. The server crops and converts images to WebP in MongoDB. The résumé field accepts a hosted HTTPS link.
+4. Preview both modes through the private links. Publishing replaces the shared database's public snapshot for both modes, including when initiated on localhost. Use a separate database for staging. Confirm only after review.
+5. Under **History**, restore a prior version to the draft, preview it and publish to roll back. Restoring replaces any unpublished edits. The latest 20 archives appear in the UI. Old versions and image blobs remain in the database for recovery.
+
+Publishing requires a transaction-capable MongoDB deployment such as Atlas. Use one application instance. A publish refreshes the instance that handled the request. Restart other instances sharing the database to load the new version. Before production use, verify backups and rehearse restoring the portfolio and media collections together in isolation. Keep owner records secure and invalidate sessions after recovery.
+
+Run `npm test` for isolated form and Express workflow tests. These use simulated identity and storage. They do not publish to Atlas or open a listening port.
+
 ## Production preparation
 
-Use a Render Node web service with the repository root as its working directory. Keep it separate from the existing domain until launch approval. Plan managed PostgreSQL and external object storage for the later admin portal. Do not store future uploads on the application filesystem.
+Use a Render Node web service with the repository root as its working directory. Keep it separate from the existing domain until launch approval. Include the MongoDB media collection in backups.
 
 | Setting | Value |
 | --- | --- |

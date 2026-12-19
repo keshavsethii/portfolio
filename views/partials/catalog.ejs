@@ -8,8 +8,8 @@
   </div>
   <div class="projects">
     <% for (const project of projects) { %>
-      <a class="project-card" href="/projects/<%= project.slug %>" data-dialog="quick-<%= project.slug %>">
-        <%- include('../previews/' + project.preview) %>
+      <a class="project-card" href="<%= base %>/projects/<%= project.slug %>" data-dialog="quick-<%= project.slug %>">
+        <%- include('cover', { project }) %>
         <strong><%= project.title %> <svg aria-hidden="true"><use href="#arrow"/></svg></strong>
         <small><%= project.type %></small>
       </a>
@@ -22,7 +22,7 @@
         <p><%= project.summary %></p>
         <small><%= project.stack.join(' · ') %></small>
         <div class="actions">
-          <a class="button primary" href="/projects/<%= project.slug %>">View case study</a>
+          <a class="button primary" href="<%= base %>/projects/<%= project.slug %>">View case study</a>
           <a class="more" href="<%= project.repository %>">GitHub <svg aria-hidden="true"><use href="#arrow"/></svg></a>
         </div>
       </dialog>
