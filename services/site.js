@@ -12,6 +12,10 @@ module.exports = function createSite(content) {
     { path: '/', key: 'development', side: 'development', description: content.profile.development.intro },
     { path: '/cybersecurity', key: 'cybersecurity', side: 'cybersecurity', description: content.profile.cybersecurity.intro },
     { path: '/blockchain', key: 'blockchain', side: 'cybersecurity', description: 'Explore Ethereum projects covering product tracking, role permissions and public audit trails.' },
+    ...content.writeups.map(post => ({
+      path: '/writeups/' + post.slug, key: 'writeup.' + post.slug, side: 'cybersecurity',
+      title: post.title, description: post.summary,
+    })),
     ...content.projects.map(project => ({
       path: '/projects/' + project.slug,
       key: project.slug,

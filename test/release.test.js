@@ -62,6 +62,10 @@ test('contact only sends validated messages to the published address and throttl
 
 test('owner workflow keeps previews private and restores history to a draft', async () => {
   const docs = { published: await readFiles() };
+  docs.published.writeups = [
+    { slug: 'listed', title: 'Listed', topic: 'Notes', summary: 'Summary', markdown: 'Text', visibility: 'listed' },
+    { slug: 'private', title: 'Private', topic: 'Notes', summary: 'Summary', markdown: 'Text', visibility: 'private' },
+  ];
   const images = new Map();
   let publicContent = await content(docs.published);
   const config = {
@@ -98,6 +102,14 @@ test('owner workflow keeps previews private and restores history to a draft', as
   const login = await request(server, '/admin/auth/google');
   const { cookie } = await request(server, '/admin/auth/google/callback?state=valid&code=test', login.cookie);
   const get = path => request(server, path, cookie);
+  assert.equal((await request(server, '/admin/analytics')).status, 303);
+  assert.doesNotMatch((await get('/admin/preview/development')).text, /analytics\.js/);
+  assert.equal((await request(server, '/admin/preview/writeups/private')).status, 303);
+  assert.equal((await get('/admin/preview/writeups/private')).status, 200);
+  assert.equal((await get('/admin/preview/writeups/listed')).status, 200);
+  assert.match((await get('/admin/preview/cybersecurity')).text, /href="\/admin\/preview\/writeups\/listed"/);
+  assert.doesNotMatch((await get('/admin/preview/development')).text, /#writeups/);
+  assert.doesNotMatch((await get('/admin/preview/cybersecurity')).text, /writeups\/private/);
   const review = await get('/admin/release');
   assert.equal(review.status, 200);
   const csrf = review.text.match(/name="csrf" value="([^"]+)"/)[1];
@@ -182,6 +194,7 @@ test('invalid sign-ins and revoked owner sessions cannot read or change drafts',
   let checks = 0;
   app.use('/admin', createAdmin({
     secret: 'isolated-test-session',
+    analytics: require('../services/analytics').analytics(null, () => ({ pages: [] })).dashboard,
     async authorization() {
       return { url: '/test', pending: { state: 'expected', expires: Date.now() + 60000 } };
     },
@@ -208,9 +221,12 @@ test('invalid sign-ins and revoked owner sessions cannot read or change drafts',
   assert.equal((await request(server, '/admin', login.cookie)).status, 303);
   const editor = await request(server, '/admin', cookie);
   assert.equal(editor.status, 200);
+  const analytics = await request(server, '/admin/analytics', cookie);
+  assert.equal(analytics.status, 200);
+  assert.match(analytics.text, /Visitor analytics/);
   const csrf = editor.text.match(/name="csrf" value="([^"]+)"/)[1];
   allowed = false;
-  for (const path of ['/admin', '/admin/preview/development', '/admin/preview/media/test', '/admin/release']) {
+  for (const path of ['/admin', '/admin/analytics', '/admin/preview/development', '/admin/preview/media/test', '/admin/release']) {
     assert.equal((await request(server, path, cookie)).status, 303);
   }
   for (const path of ['/admin/edit/shared', '/admin/resume', '/admin/image', '/admin/release']) {

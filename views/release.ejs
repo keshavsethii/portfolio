@@ -11,6 +11,7 @@
   <div class="editor-bar">
     <strong>KS / Review portfolio</strong>
     <a href="/admin">← Editor</a>
+    <a href="/admin/analytics">Analytics</a>
     <a href="/" target="_blank" rel="noopener">Live site ↗</a>
   </div>
   <% function tokens() { %>
@@ -21,6 +22,7 @@
     <aside>
       <a href="#review">Review draft</a>
       <a href="#projects">Projects</a>
+      <a href="#articles">Writeups</a>
       <a href="#images">Images</a>
       <a href="#resume">Résumé</a>
       <a href="#history">History</a>
@@ -69,6 +71,16 @@
             <% } %>
           </form>
         <% }) %>
+      </div>
+      <div id="articles" class="mt-8">
+        <div class="editor-bar"><strong>Writeups</strong><a class="button" href="/admin/edit/new-writeup">+ New writeup</a></div>
+        <% for (const post of data.writeups || []) { %>
+          <div class="editor-bar">
+            <strong><a href="/admin/edit/writeup-<%= post.slug %>"><%= post.title %></a></strong>
+            <small><%= post.visibility %></small>
+            <a href="/admin/preview/writeups/<%= post.slug %>" target="_blank" rel="noopener">Preview ↗</a>
+          </div>
+        <% } %>
       </div>
       <div id="images">
         <h2>Images</h2>

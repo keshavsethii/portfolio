@@ -16,7 +16,7 @@
           <p><%= profile.tagline %></p>
           <div class="actions">
             <% if (resume) { %>
-              <a class="button primary" href="<%= resume %>"><%- icons['file-text'] %> Résumé</a>
+              <a class="button primary" data-resume href="<%= resume %>"><%- icons['file-text'] %> Résumé</a>
             <% } %>
             <a class="more" href="#contact">Contact <svg aria-hidden="true"><use href="#arrow"/></svg></a>
           </div>
@@ -48,6 +48,18 @@
     <%- include('partials/catalog') %>
     <% if (side === 'development') { %>
       <%- include('partials/services') %>
+    <% } %>
+    <% if (side === 'cybersecurity' && locals.writeups?.length) { %>
+      <section id="writeups" class="profile">
+        <h2>Writeups</h2>
+        <% for (const post of writeups) { %>
+          <a class="post-link" href="<%= base %>/writeups/<%= post.slug %>">
+            <small><%= post.topic %></small>
+            <strong><%= post.title %> ↗</strong>
+            <span><%= post.summary %></span>
+          </a>
+        <% } %>
+      </section>
     <% } %>
     <%- include('partials/achievements') %>
     <%- include('partials/contact') %>

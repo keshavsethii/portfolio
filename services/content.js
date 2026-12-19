@@ -1,8 +1,24 @@
 const markdown = require('markdown-it')();
+const Prism = require('prismjs');
+require('prismjs/components/prism-python');
+require('prismjs/components/prism-bash');
+require('prismjs/components/prism-json');
+const languages = new Set(['javascript', 'js', 'python', 'bash', 'json', 'html', 'css']);
+const writing = require('markdown-it')({
+  highlight(code, language) {
+    return languages.has(language) ? Prism.highlight(code, Prism.languages[language], language) : '';
+  },
+});
 const { loadPublished } = require('./storage');
 
-async function loadContent(source) {
-  const { projects: catalog, certifications, achievements, contact, background, profile, seo } = source ?? await loadPublished();
+async function loadContent(source, preview = false) {
+  const { projects: catalog, certifications, achievements, contact, background, profile, seo, writeups: posts = [] } = source ?? await loadPublished();
+  const writeups = posts.filter(post => post.visibility === 'listed');
+  function writeup(slug) {
+    const post = (preview ? posts : writeups).find(item => item.slug === slug);
+    if (!post) return null;
+    return { post, title: post.title, side: 'cybersecurity', section: 'writeups', article: writing.render(post.markdown) };
+  }
   const projects = catalog.filter(project => !project.hidden);
 
   function projectsFor(category) {
@@ -35,6 +51,7 @@ async function loadContent(source) {
     about: 'About',
     projects: 'Projects',
     services: 'Services',
+    ...(writeups.length ? { writeups: 'Writeups' } : {}),
     achievements: 'Achievements & Certifications',
     contact: 'Contact',
   };
@@ -60,7 +77,7 @@ async function loadContent(source) {
   }
 
   return { profile, contact, categories, sections, credentialsLabel, projects, projectsFor, portfolioFor, caseStudy,
-    resumePdf: background.resumePdf, seo };
+    resumePdf: background.resumePdf, seo, writeups, writeup };
 }
 
 module.exports = loadContent;

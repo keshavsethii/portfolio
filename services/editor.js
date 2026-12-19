@@ -58,6 +58,15 @@ function sections(data) {
         ['markdown', 'Case study · Markdown', 'markdown'],
         ['seoTitle', 'Search title', 'text', true], ['seoDescription', 'Search description', 'area', true]]);
   }
+  for (const post of [{ visibility: 'private' }, ...(data.writeups || [])]) {
+    const fresh = !post.slug;
+    page(fresh ? 'new-writeup' : 'writeup-' + post.slug, fresh ? '+ New writeup' : post.title)(
+      'Cybersecurity writeup', post, [
+        ...(fresh ? [['slug', 'Permanent URL slug · lowercase words separated by hyphens']] : []),
+        ['title', 'Title'], ['topic', 'Topic'], ['summary', 'Summary', 'area'],
+        ['markdown', 'Article · Markdown', 'markdown'], ['visibility', 'Visibility', 'visibility'],
+      ]);
+  }
   return pages;
 }
 
@@ -103,6 +112,14 @@ module.exports = function editor(collection) {
     const problem = applyFields(page, req.body);
     if (problem) return render(422, problem);
     let destination = page.id;
+    if (page.id === 'new-writeup') {
+      const post = page.groups[0].target;
+      data.writeups ??= [];
+      if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(post.slug) || post.slug.length > 90 ||
+          data.writeups.some(item => item.slug === post.slug)) return render(422, 'Choose a unique lowercase URL slug.');
+      data.writeups.unshift(post);
+      destination = 'writeup-' + post.slug;
+    }
     if (page.id === 'new') {
       const project = page.groups[0].target;
       if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(project.slug) || project.slug.length > 90 ||

@@ -571,6 +571,27 @@
     @apply flex flex-wrap items-center gap-5 text-sm font-semibold;
   }
 
+  .post-link {
+    @apply grid gap-1 border-t py-5;
+    border-color: var(--line);
+    overflow-wrap: anywhere;
+  }
+  .post-link strong { @apply text-xl sm:text-2xl; }
+  .post-link:hover strong, .article-body a { text-decoration: underline; }
+  .post-link span { color: var(--copy); }
+  .article-body { @apply mt-8 border-t leading-7; border-color: var(--line); }
+  .article-body > * { margin-top: 1.25rem; }
+  .article-body h3 { @apply text-xl font-semibold; }
+  .article-body ul { @apply list-disc pl-6; }
+  .article-body ol { @apply list-decimal pl-6; }
+  .article-body blockquote { @apply border-l-2 pl-4; border-color: var(--accent); }
+  .article-body pre { @apply overflow-x-auto rounded-xl p-5 text-sm; background: #182128; color: #ecf3f4; }
+  .article-body table { display: block; overflow-x: auto; }
+  .article-body th, .article-body td { padding: .5rem; border: 1px solid var(--line); }
+  .article-body .token.comment { color: #a4b5c1; }
+  .article-body .token.keyword, .article-body .token.function { color: #91d9ff; }
+  .article-body .token.string, .article-body .token.number { color: #8ee6bd; }
+
   .case-study {
     @apply mx-auto max-w-2xl py-12 md:py-16;
     overflow-wrap: anywhere;

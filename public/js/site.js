@@ -52,7 +52,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (current === active) return;
     for (const link of links) link.removeAttribute('aria-current');
     current.setAttribute('aria-current', 'location');
-    const shared = current.hash !== '#top' && current.hash !== '#services';
+    const shared = !['#top', '#services', '#writeups'].includes(current.hash);
     mode.action = shared ? destination + current.hash : destination;
     active = current;
   }

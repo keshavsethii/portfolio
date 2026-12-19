@@ -68,6 +68,18 @@ const schema = new mongoose.Schema({
   },
   achievements: modes([record({ title: text, description: text })]),
   certifications: modes([record({ name: text, issuer: text, year: String, url: link })]),
+  writeups: {
+    type: [record({
+      slug: { ...text, maxlength: 90, match: /^[a-z0-9]+(?:-[a-z0-9]+)*$/ },
+      title: { ...text, maxlength: 100 },
+      summary: { ...text, maxlength: 300 },
+      topic: { ...text, maxlength: 50 },
+      markdown: { ...text, maxlength: 60000 },
+      visibility: { ...text, enum: ['private', 'listed'] },
+    })],
+    default: undefined,
+    validate: items => !items || new Set(items.map(item => item.slug)).size === items.length,
+  },
   projects: {
     type: [project],
     validate: {

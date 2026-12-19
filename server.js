@@ -52,11 +52,15 @@ async function start() {
   app.set('view engine', 'ejs');
   app.set('views', path.join(__dirname, 'views'));
   const admin = await adminConfig(site.origin, db?.connection);
+  const traffic = require('./services/analytics').analytics(
+    site.published && db ? db.connection.db.collection('trafficDaily') : null, () => site);
+  app.post('/activity', traffic.record);
   if (db) {
     const media = db.connection.db.collection('media');
     app.get('/media/:id', require('./services/media').serve(media, () => content));
   }
   if (admin) {
+    admin.analytics = traffic.dashboard;
     admin.refresh = async document => {
       const updated = await loadContent(document);
       if (version >= document.__v) return;

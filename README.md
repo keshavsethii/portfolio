@@ -70,11 +70,25 @@ For recovery, use a trusted snapshot. Configure the shell's `MONGODB_URI` for an
 
 Set `MONGODB_DB` to the verified name on the recovery server and use a fresh session secret. Check the owner account, both portfolio modes, draft, history and downloads before switching production. Keep the previous database available for rollback.
 
+### Cybersecurity writeups
+
+Open `/admin/edit/new-writeup`, choose a permanent lowercase slug and save the Markdown draft. Use **Preview** on the saved article. New articles are private by default. A private article remains in the database and backups when you publish the portfolio, but has no public route or sitemap entry.
+
+Choose **List on Cybersecurity when published**, save, then use **Review & publish**. Listed entries appear newest first under Cybersecurity only. Set an entry back to private and publish to unlist it. The section disappears when the last post is unlisted. Titles and summaries supply search metadata. Raw HTML is escaped. Fenced code supports JavaScript, Python, Bash, JSON, HTML and CSS highlighting.
+
 ### Contact form
 
 Both modes open a message dialog. Without SMTP settings the visitor reviews and sends the message in their own email app. Direct links remain available without JavaScript. Private previews disable form delivery.
 
 For server delivery set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER` and `SMTP_PASS` in the ignored environment file and restart. Port 465 uses implicit TLS. Other ports require STARTTLS. Set `SMTP_FROM` to a verified sender address if the username is not an email. Messages go to the published contact email and replies go to the visitor. The app does not store messages in MongoDB. Each server process allows five attempts per IP per 15 minutes.
+
+### Visitor analytics
+
+Open **Analytics** in the private editor at `/admin/analytics`. Today, this month and all time use UTC. Mode visits count landing page views. Opening a project card and visiting a case study have separate counts. Contact totals include navigation to Contact, the message dialog and contact links. Résumé totals count clicks. Screen size is based on viewport width.
+
+The public site stores the last visit date in the browser to estimate first visits per day, month and lifetime. Different browsers and clearing storage can increase counts. Blocked storage, disabled scripts, failed requests and privacy preferences can reduce them. The script skips Do Not Track and Global Privacy Control, admin previews and error pages. Public event counts are approximate and can include automated traffic.
+
+With production mode, `PUBLIC_SITE=true` and MongoDB connected, one document per UTC day in `trafficDaily` stores aggregate counters. The dashboard uses the current public catalog for article and project rankings. The analytics collection contains no visitor identifiers, raw IP addresses or message contents. It is separate from content backups. Local and unpublished runs keep counters in memory only. Restart to clear those test visits.
 
 ### GitHub activity
 

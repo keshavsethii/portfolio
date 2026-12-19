@@ -55,7 +55,7 @@ module.exports = function releases(router, config) {
   const conflict = res => res.status(409).send('The draft changed. Reopen the review page and try again.');
   router.use('/preview', async (req, res, next) => {
     const data = await validate(await current(portfolios));
-    const pages = createPages(await loadContent(data));
+    const pages = createPages(await loadContent(data, true));
     pages(req, res, next);
   });
   router.get('/release', async (req, res) => {

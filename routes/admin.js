@@ -79,6 +79,7 @@ module.exports = function createAdmin(config) {
   });
 
   const edit = require('../services/editor')(config.portfolios);
+  if (config.analytics) router.get('/analytics', config.analytics);
   require('../services/media').register(router, config);
   require('../services/releases')(router, config);
   router.get(['/', '/edit/:section'], edit);

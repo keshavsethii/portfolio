@@ -35,6 +35,10 @@ test('all editor forms save privately and reject stale or invalid changes', asyn
       for (const field of group.fields) body[field.name] = field.value;
     }
     if (id === 'shared') body.g0_name = 'Draft name';
+    if (id === 'new-writeup') Object.assign(body, {
+      g0_slug: 'test-post', g0_title: 'Test note', g0_topic: 'Notes', g0_summary: 'Summary',
+      g0_markdown: '<script>alert(1)</script>\n\n~~~js\nconst a = 1;\n~~~',
+    });
     if (id === 'seo') Object.assign(body, { g0_title: 'My portfolio', g1_description: 'Security work' });
     if (id === 'project-acm-inventory') body.g0_seoTitle = 'Project metadata';
     if (id === 'new') Object.assign(body, {
@@ -51,6 +55,19 @@ test('all editor forms save privately and reject stale or invalid changes', asyn
     assert.equal(records.draft.__v, revision + 1);
   }
   assert.equal(records.draft.profile.name, 'Draft name');
+  const load = require('../services/content');
+  assert.equal((await load(records.draft)).writeup('test-post'), null);
+  const preview = await load(records.draft, true);
+  const post = preview.writeup('test-post');
+  assert.doesNotMatch(post.article, /<script>/);
+  assert.match(post.article, /token keyword/);
+  assert.doesNotMatch(require('../services/site')(preview).sitemap, /test-post/);
+  const { page: postPage, revision } = await run('writeup-test-post');
+  const update = Object.fromEntries(postPage.groups[0].fields.map(field => [field.name, field.value]));
+  assert.equal(await run(postPage.id, { ...update, revision: String(revision), g0_visibility: 'listed' }), 303);
+  const listed = await load(records.draft);
+  assert.equal(listed.writeup('test-post').title, 'Test note');
+  assert.match(require('../services/site')(listed).sitemap, /writeups\/test-post/);
   const site = require('../services/site')(await require('../services/content')(records.draft));
   assert.equal(site.metadata('/').title, 'My portfolio');
   assert.equal(site.metadata('/cybersecurity').description, 'Security work');

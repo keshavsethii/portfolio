@@ -12,6 +12,7 @@ module.exports = function createPages(content) {
     response.locals.credentialsLabel = content.credentialsLabel;
     response.locals.categories = content.categories;
     response.locals.sections = content.sections;
+    response.locals.writeups = content.writeups;
     response.locals.portfolio = false;
     response.locals.section = 'dashboard';
     response.locals.side = 'development';
@@ -32,6 +33,7 @@ module.exports = function createPages(content) {
 
     for (const key of Object.keys(content.sections)) {
       if (key === 'services' && side !== 'development') continue;
+      if (key === 'writeups' && side !== 'cybersecurity') continue;
       pages.get('/' + side + '/' + key, (request, response) => {
         response.redirect(request.baseUrl + '/' + side + '#' + key);
       });
@@ -46,6 +48,12 @@ module.exports = function createPages(content) {
       side: 'cybersecurity',
       projects: content.projectsFor('blockchain'),
     });
+  });
+
+  pages.get('/writeups/:slug', (request, response, next) => {
+    const post = content.writeup(request.params.slug);
+    if (!post) return next();
+    response.render('writeup', post);
   });
 
   pages.get('/projects/:slug', (request, response, next) => {

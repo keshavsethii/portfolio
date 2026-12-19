@@ -8,7 +8,7 @@
     <meta name="description" content="<%= meta.description %>">
     <link rel="canonical" href="<%= meta.url %>">
     <meta property="og:site_name" content="<%= profile.name %>">
-    <meta property="og:type" content="<%= meta.path.startsWith('/projects/') ? 'article' : 'website' %>">
+    <meta property="og:type" content="<%= /^\/(projects|writeups)\//.test(meta.path) ? 'article' : 'website' %>">
     <meta property="og:title" content="<%= meta.title %>">
     <meta property="og:description" content="<%= meta.description %>">
     <meta property="og:url" content="<%= meta.url %>">
@@ -24,6 +24,9 @@
   <link rel="icon" href="/images/<%= profile[side].illustration %>.svg">
   <link rel="preload" href="/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <script src="/js/site.js"></script>
+  <% if (!base && meta) { %>
+    <script src="/js/analytics.js" data-path="<%= meta.path %>" defer></script>
+  <% } %>
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body id="top" data-side="<%= side %>">
