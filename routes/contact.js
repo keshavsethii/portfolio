@@ -2,7 +2,19 @@ const express = require('express');
 const { rateLimit } = require('express-rate-limit');
 const nodemailer = require('nodemailer');
 
-function mailer(env = process.env) {
+function mailer(env = process.env, request = fetch) {
+  if (env.RESEND_API_KEY || env.MAIL_PROVIDER === 'resend') {
+    const { RESEND_API_KEY: key, RESEND_FROM: from } = env;
+    if (!key?.trim() || !from?.trim()) return null;
+    return async ({ to, replyTo, subject, text }) => {
+      const response = await request('https://api.resend.com/emails', {
+        method: 'POST', redirect: 'error', signal: AbortSignal.timeout(12000),
+        headers: { Authorization: 'Bearer ' + key.trim(), 'Content-Type': 'application/json' },
+        body: JSON.stringify({ from, to: [to], reply_to: replyTo, subject, text }),
+      });
+      if (!response.ok || !(await response.json()).id) throw new Error('Email delivery was not accepted');
+    };
+  }
   const { SMTP_HOST: host, SMTP_USER: user, SMTP_PASS: pass } = env;
   const port = Number(env.SMTP_PORT || 465);
   if (!host || !user || !pass || !Number.isInteger(port) || port < 1 || port > 65535) return null;

@@ -102,6 +102,19 @@ test('owner workflow keeps previews private and restores history to a draft', as
   const login = await request(server, '/admin/auth/google');
   const { cookie } = await request(server, '/admin/auth/google/callback?state=valid&code=test', login.cookie);
   const get = path => request(server, path, cookie);
+  const overview = await get('/admin');
+  assert.match(overview.text, /<h1>Overview<\/h1>/);
+  assert.doesNotMatch(overview.text, /Save draft|<textarea|name="revision"/);
+  for (const panel of ['projects', 'writeups', 'images', 'resume', 'history']) {
+    assert.equal((await get('/admin/' + panel)).status, 200);
+  }
+  const profile = await get('/admin/edit/shared');
+  assert.match(profile.text, /shared\?group=0/);
+  assert.doesNotMatch(profile.text, /Save draft|name="g0_name"/);
+  const editing = await get('/admin/edit/shared?group=0');
+  assert.match(editing.text, /name="g0_name"/);
+  assert.doesNotMatch(editing.text, /name="g1_label"/);
+  assert.equal((await get('/admin/edit/shared?group=99')).status, 404);
   assert.equal((await request(server, '/admin/analytics')).status, 303);
   assert.doesNotMatch((await get('/admin/preview/development')).text, /analytics\.js/);
   assert.equal((await request(server, '/admin/preview/writeups/private')).status, 303);
@@ -110,9 +123,16 @@ test('owner workflow keeps previews private and restores history to a draft', as
   assert.match((await get('/admin/preview/cybersecurity')).text, /href="\/admin\/preview\/writeups\/listed"/);
   assert.doesNotMatch((await get('/admin/preview/development')).text, /#writeups/);
   assert.doesNotMatch((await get('/admin/preview/cybersecurity')).text, /writeups\/private/);
+  assert.doesNotMatch((await get('/admin/preview/development')).text, /latest-card/);
+  const home = (await get('/admin/preview/cybersecurity')).text;
+  assert.match(home, /class="latest-card" href="\/admin\/preview\/writeups\/listed"/);
+  assert.ok(home.indexOf('Latest writeups') < home.indexOf('id="about"'));
+  assert.ok(home.includes('id="writeups"'));
   const review = await get('/admin/release');
   assert.equal(review.status, 200);
   const csrf = review.text.match(/name="csrf" value="([^"]+)"/)[1];
+  assert.equal((await request(server, '/admin/edit/shared', cookie, { csrf, revision: '0' })).status, 400);
+  assert.equal(docs.draft, undefined);
   const submit = fields => request(server, '/admin/release', cookie,
     { csrf, revision: String(docs.draft?.__v ?? 0), ...fields });
   assert.equal((await request(server, '/admin/preview/development')).status, 303);

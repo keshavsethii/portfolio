@@ -1,12 +1,16 @@
 <section id="contact" class="profile">
-  <h2>Contact</h2>
-  <p><%= profile[side].contactIntro %></p>
-  <% if (side === 'cybersecurity') { %>
-    <h3>Collaboration interests</h3>
-    <%- include('offerings') %>
-  <% } %>
+  <h2 id="contact-title">Contact</h2>
+  <div class="contact-layout">
+  <div class="contact-copy">
+    <p><%= profile[side].contactIntro %></p>
+    <% if (side === 'cybersecurity') { %>
+      <div class="contact-interests">
+        <h3>Collaboration interests</h3>
+        <%- include('offerings') %>
+      </div>
+    <% } %>
+  </div>
   <div class="contact-links">
-    <button id="write-message" class="button primary" aria-haspopup="dialog" hidden>Write a message</button>
     <% if (side === 'development' && contact.fiverr) { %>
       <a class="button" href="<%= contact.fiverr %>">Hire on Fiverr <svg aria-hidden="true"><use href="#arrow"/></svg></a>
     <% } %>
@@ -26,22 +30,17 @@
     <% } %>
     <a class="button" href="<%= contact.github %>"><svg aria-hidden="true"><use href="#git"/></svg> GitHub <svg aria-hidden="true"><use href="#arrow"/></svg></a>
   </div>
-  <dialog id="enquiry" aria-labelledby="enquiry-title">
-    <form method="dialog">
-      <small><%= categories[side] %></small>
-      <button class="icon-button" aria-label="Close message"><%- icons.x %></button>
-    </form>
-    <h2 id="enquiry-title">Get in touch</h2>
     <% const direct = locals.directMail && !base; %>
-    <form id="message-form" method="post" action="/contact" data-email="<%= contact.email %>" data-direct="<%= Boolean(direct) %>">
+    <form id="message-form" aria-labelledby="contact-title" method="post" action="/contact" data-email="<%= contact.email %>" data-direct="<%= Boolean(direct) %>">
       <input type="hidden" name="side" value="<%= side %>">
       <input type="text" name="website" tabindex="-1" autocomplete="off" hidden>
       <label>Your name<input name="name" autocomplete="name" maxlength="80" required></label>
       <label>Email<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
-      <label>Message<textarea name="message" rows="4" maxlength="2000" required></textarea></label>
+      <label>Message<textarea name="message" rows="5" maxlength="2000" required></textarea></label>
       <p role="status"><%= base ? 'Preview only. Delivery is disabled.' : direct ? 'Replies will go to your email address.' : 'Review and send your message in your email app.' %></p>
-      <button class="button primary" <%= base ? 'disabled' : '' %>><%= direct ? 'Send message' : 'Open email app' %></button>
+      <button class="button primary" <%= base ? 'disabled' : '' %>><%= direct ? 'Send message' : 'Open email app' %> <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#arrow"/></svg></button>
     </form>
-  </dialog>
+  </div>
+  <noscript><p>Please use the email link above to get in touch.</p></noscript>
   <script src="/js/contact.js" defer></script>
 </section>

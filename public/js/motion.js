@@ -1,8 +1,8 @@
-if (window.gsap && 'IntersectionObserver' in window) {
+function startAnimations() {
   const media = gsap.matchMedia();
   media.add('(prefers-reduced-motion: no-preference)', context => {
     const hero = document.querySelector('.portrait');
-    if (hero && !location.hash) {
+    if (hero && !location.hash && !document.querySelector('.intro-ready .site-intro')) {
       gsap.from(hero, {
         y: 16,
         rotation: -3,
@@ -38,4 +38,18 @@ if (window.gsap && 'IntersectionObserver' in window) {
     }
     return () => observer.disconnect();
   });
+}
+
+if ('IntersectionObserver' in window) {
+  const preference = matchMedia('(prefers-reduced-motion: no-preference)');
+  function loadAnimations() {
+    if (!preference.matches) return;
+    preference.removeEventListener('change', loadAnimations);
+    const script = document.createElement('script');
+    script.src = '/js/gsap.min.js';
+    script.onload = startAnimations;
+    document.head.appendChild(script);
+  }
+  preference.addEventListener('change', loadAnimations);
+  loadAnimations();
 }

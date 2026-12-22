@@ -13,7 +13,7 @@ function sections(data) {
       })) });
     };
   }
-  const shared = page('shared', 'Dashboard');
+  const shared = page('shared', 'Profile & updates');
   shared('Shared profile', profile, [['name', 'Name'], ['headline', 'Headline'],
     ['tagline', 'Tagline'], ['availability', 'Availability']]);
   profile.updates.forEach((item, i) => shared('Update ' + (i + 1), item,
@@ -50,22 +50,33 @@ function sections(data) {
   }
   for (const project of [...data.projects, { preview: 'generic', categories: ['development'] }]) {
     const fresh = !project.slug;
-    page(fresh ? 'new' : 'project-' + project.slug, fresh ? '+ New project' : project.title)('Project details', project,
+    const add = page(fresh ? 'new' : 'project-' + project.slug, fresh ? '+ New project' : project.title);
+    add('Project details', project,
       [...(fresh ? [['slug', 'URL slug · lowercase words separated by hyphens']] : []),
         ['title', 'Title'], ['type', 'Project type'], ['summary', 'Summary', 'area'],
         ['categories', 'Categories · development, cybersecurity or blockchain, one per line', 'lines'],
         ['stack', 'Stack · one per line', 'lines'], ['repository', 'Repository', 'url'],
-        ['markdown', 'Case study · Markdown', 'markdown'],
-        ['seoTitle', 'Search title', 'text', true], ['seoDescription', 'Search description', 'area', true]]);
+        ...(fresh ? [['markdown', 'Case study · Markdown', 'markdown']] : [])]);
+    if (!fresh) {
+      add('Case study', project, [['markdown', 'Markdown', 'markdown']]);
+      add('Search & sharing', project, [['seoTitle', 'Search title', 'text', true], ['seoDescription', 'Search description', 'area', true]]);
+    }
   }
   for (const post of [{ visibility: 'private' }, ...(data.writeups || [])]) {
     const fresh = !post.slug;
-    page(fresh ? 'new-writeup' : 'writeup-' + post.slug, fresh ? '+ New writeup' : post.title)(
-      'Cybersecurity writeup', post, [
+    const add = page(fresh ? 'new-writeup' : 'writeup-' + post.slug, fresh ? '+ New writeup' : post.title);
+    const article = ['markdown', 'Article · Markdown', 'markdown'];
+    const settings = [['visibility', 'Visibility', 'visibility'],
+      ['publishedOn', 'Publication date · leave blank for automatic dating on first publication', 'date', true]];
+    add('Writeup details', post, [
         ...(fresh ? [['slug', 'Permanent URL slug · lowercase words separated by hyphens']] : []),
         ['title', 'Title'], ['topic', 'Topic'], ['summary', 'Summary', 'area'],
-        ['markdown', 'Article · Markdown', 'markdown'], ['visibility', 'Visibility', 'visibility'],
+        ...(fresh ? [article, ...settings] : []),
       ]);
+    if (!fresh) {
+      add('Article', post, [article]);
+      add('Publishing', post, settings);
+    }
   }
   return pages;
 }
@@ -103,13 +114,18 @@ module.exports = function editor(collection) {
     const pages = sections(data);
     const page = pages.find(p => p.id === (req.params.section ?? 'shared'));
     if (!page) return res.sendStatus(404);
+    const fresh = ['new', 'new-writeup'].includes(page.id);
+    const selected = fresh ? '0' : req.query.group;
+    const group = page.groups.find((_, index) => String(index) === selected);
+    if (selected !== undefined && !group) return res.sendStatus(404);
     const render = (status, message) => res.status(status).render('editor', {
-      pages, page, revision, csrf: req.session.csrf, message, error: status >= 400,
+      pages, page, group, selected, fresh, revision, csrf: req.session.csrf, message, error: status >= 400,
     });
     if (req.method !== 'POST') return render(200, req.query.saved === String(revision) && draft ? 'Draft saved' : '');
     const conflict = () => res.status(409).send('A newer draft exists. Go back and copy your changes before reopening the editor.');
     if (req.body.revision !== String(revision)) return conflict();
-    const problem = applyFields(page, req.body);
+    if (!group) return res.sendStatus(400);
+    const problem = applyFields({ groups: [group] }, req.body);
     if (problem) return render(422, problem);
     let destination = page.id;
     if (page.id === 'new-writeup') {

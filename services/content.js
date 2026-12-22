@@ -13,9 +13,18 @@ const { loadPublished } = require('./storage');
 
 async function loadContent(source, preview = false) {
   const { projects: catalog, certifications, achievements, contact, background, profile, seo, writeups: posts = [] } = source ?? await loadPublished();
-  const writeups = posts.filter(post => post.visibility === 'listed');
+  const dateFormat = new Intl.DateTimeFormat('en-GB', {
+    day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
+  });
+  const articles = posts.map(post => ({
+    ...post,
+    minutes: Math.max(1, Math.ceil(post.markdown.trim().split(/\s+/).length / 220)),
+    dateLabel: post.publishedOn ? dateFormat.format(new Date(post.publishedOn)) : '',
+  }));
+  const writeups = articles.filter(post => post.visibility === 'listed')
+    .sort((a, b) => (b.publishedOn || '').localeCompare(a.publishedOn || ''));
   function writeup(slug) {
-    const post = (preview ? posts : writeups).find(item => item.slug === slug);
+    const post = (preview ? articles : writeups).find(item => item.slug === slug);
     if (!post) return null;
     return { post, title: post.title, side: 'cybersecurity', section: 'writeups', article: writing.render(post.markdown) };
   }

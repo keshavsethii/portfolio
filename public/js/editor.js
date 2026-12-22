@@ -8,6 +8,9 @@ function updateEditor() {
 if (dirty) updateEditor();
 editor.addEventListener('input', updateEditor);
 editor.addEventListener('submit', () => { dirty = false; });
+document.getElementById('cancel-edit').addEventListener('click', event => {
+  if (!event.ctrlKey && !event.metaKey && !event.shiftKey) dirty = false;
+});
 window.addEventListener('beforeunload', event => {
   if (!dirty) return;
   event.preventDefault();

@@ -1,13 +1,8 @@
 (() => {
-  const dialog = document.querySelector('#enquiry');
-  if (!dialog?.showModal) return;
-  const trigger = document.querySelector('#write-message');
   const form = document.querySelector('#message-form');
   const status = form.querySelector('[role=status]');
   const submit = form.querySelector('button');
   const initial = status.textContent;
-  trigger.hidden = false;
-  trigger.addEventListener('click', () => dialog.showModal());
   form.addEventListener('input', () => { status.textContent = initial; });
   form.addEventListener('submit', async event => {
     event.preventDefault();

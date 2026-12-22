@@ -1,0 +1,39 @@
+services:
+  - type: web
+    name: keshavsethi-portfolio
+    runtime: node
+    plan: free
+    branch: main
+    autoDeployTrigger: "off"
+    buildCommand: npm ci --include=dev && npm test && npm run build
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "24.x"
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "3000"
+      - key: SITE_URL
+        value: https://keshavsethi.me
+      - key: PUBLIC_SITE
+        value: "false"
+      - key: MONGODB_DB
+        value: portfolio
+      - key: MONGODB_URI
+        sync: false
+      - key: ADMIN_EMAIL
+        value: ks.keshavsethi@gmail.com
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: MAIL_PROVIDER
+        value: resend
+      - key: RESEND_FROM
+        value: Portfolio <contact@keshavsethi.me>
+      - key: RESEND_API_KEY
+        sync: false

@@ -82,7 +82,7 @@ module.exports = function createAdmin(config) {
   if (config.analytics) router.get('/analytics', config.analytics);
   require('../services/media').register(router, config);
   require('../services/releases')(router, config);
-  router.get(['/', '/edit/:section'], edit);
+  router.get('/edit/:section', edit);
   router.post('/edit/:section', edit);
   router.post('/logout', async (request, response) => {
     await promisify(request.session.destroy).call(request.session);

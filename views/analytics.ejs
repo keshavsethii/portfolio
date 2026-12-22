@@ -7,17 +7,10 @@
   <link rel="stylesheet" href="/css/style.css">
   <link rel="stylesheet" href="/css/editor.css">
 </head>
-<body>
-  <div class="editor-bar">
-    <strong>KS / Analytics</strong>
-    <a href="/admin">← Editor</a>
-    <a href="/" target="_blank" rel="noopener">View portfolio ↗</a>
-    <form method="post" action="/admin/logout">
-      <input type="hidden" name="csrf" value="<%= csrf %>">
-      <button>Sign out</button>
-    </form>
-  </div>
+<body class="admin">
+  <%- include('partials/admin-header') %>
   <main class="traffic">
+    <a class="back" href="/admin">← Overview</a><br>
     <small><%= persistent ? 'Production · UTC' : 'Local traffic · resets on server restart' %></small>
     <h1>Visitor analytics</h1>
     <div class="periods" role="group" aria-label="Report period">

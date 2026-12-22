@@ -2,7 +2,7 @@
   <main id="main" tabindex="-1">
     <article class="case-study writing">
       <a class="more" href="<%= base %>/cybersecurity<%= writeups.length ? '#writeups' : '' %>">← Cybersecurity</a>
-      <small class="block mt-8"><%= post.topic %> · <%= Math.max(1, Math.ceil(post.markdown.split(/\s+/).length / 220)) %> min read</small>
+      <small class="block mt-8"><%= post.topic %> · <%- include('partials/read-time', { post }) %></small>
       <h1><%= post.title %></h1>
       <p><%= post.summary %></p>
       <div class="article-body"><%- article %></div>

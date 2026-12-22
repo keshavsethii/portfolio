@@ -1,7 +1,7 @@
 <div class="toolbar">
   <% const security = side === 'cybersecurity'; %>
   <% const suffix = ['dashboard', 'writeups'].includes(section) ? '' : '#' + section; %>
-  <form class="mode" action="<%= base %>/<%= security ? 'development' : 'cybersecurity' %><%= suffix %>">
+  <form class="mode" aria-label="Portfolio mode" action="<%= base %>/<%= security ? 'development' : 'cybersecurity' %><%= suffix %>">
     <button type="submit" role="switch" aria-label="Security mode" aria-checked="<%= security %>">
       <b>Development</b>
       <i aria-hidden="true"></i>

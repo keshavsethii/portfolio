@@ -7,6 +7,7 @@
   },
   "scripts": {
     "test": "node --test",
+    "check:site": "node scripts/check-site.js",
     "db:backup": "node scripts/backup.js",
     "db:restore": "node scripts/backup.js --restore",
     "db:check": "node scripts/seed.js --dry-run",

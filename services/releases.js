@@ -26,10 +26,17 @@ async function publish(config, revision) {
       const live = await portfolios.findOne({ _id: 'published' }, { session });
       if (!changes(draft, live).length) return null;
       const version = live.__v ?? 0;
+      const today = new Date().toISOString().slice(0, 10);
+      for (const post of draft.writeups || []) {
+        const previous = live.writeups?.find(item => item.slug === post.slug);
+        if (post.visibility === 'listed' && !post.publishedOn && previous?.visibility !== 'listed') {
+          post.publishedOn = previous?.publishedOn || today;
+        }
+      }
       const next = await validate({ ...draft, _id: 'published', __v: version + 1 });
       await portfolios.insertOne({ ...live, _id: 'release-' + version, archivedAt: new Date() }, { session });
       await portfolios.replaceOne({ _id: 'published' }, next, { session });
-      await portfolios.updateOne({ _id: 'draft' }, { $inc: { __v: 1 } }, { session });
+      await portfolios.replaceOne({ _id: 'draft' }, { ...draft, __v: revision + 1 }, { session });
       return next;
     });
     if (published) await config.refresh(published);
@@ -58,13 +65,15 @@ module.exports = function releases(router, config) {
     const pages = createPages(await loadContent(data, true));
     pages(req, res, next);
   });
-  router.get('/release', async (req, res) => {
+  router.get(['/', '/release', '/projects', '/writeups', '/images', '/resume', '/history'], async (req, res) => {
+    const panel = req.path.split('/')[1] || 'overview';
     const data = await current(portfolios);
-    const live = revisionOf(data) ? await portfolios.findOne({ _id: 'published' }) : data;
-    const history = await portfolios.find({ _id: /^release-/ }, { projection: { archivedAt: 1 } })
-      .sort({ archivedAt: -1 }).limit(20).toArray();
+    const live = revisionOf(data) && ['overview', 'release'].includes(panel)
+      ? await portfolios.findOne({ _id: 'published' }) : data;
+    const history = panel === 'history' ? await portfolios.find({ _id: /^release-/ }, { projection: { archivedAt: 1 } })
+      .sort({ archivedAt: -1 }).limit(20).toArray() : [];
     res.render('release', {
-      data, history, changed: changes(data, live), revision: revisionOf(data), csrf: req.session.csrf, result: req.query.result,
+      panel, data, history, changed: changes(data, live), revision: revisionOf(data), csrf: req.session.csrf, result: req.query.result,
     });
   });
   router.post('/release', async (req, res) => {
@@ -86,7 +95,7 @@ module.exports = function releases(router, config) {
     }
     const doc = await validate({ ...data, _id: 'draft', __v: revision + 1 });
     if (!await saveDraft(portfolios, doc, revision)) return conflict(res);
-    res.redirect(303, '/admin/release?result=saved#' + (action === 'restore' ? 'review' : 'projects'));
+    res.redirect(303, action === 'restore' ? '/admin/release?result=saved' : '/admin/projects?result=saved');
   });
 };
 module.exports.current = current;

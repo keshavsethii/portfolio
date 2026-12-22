@@ -22,6 +22,6 @@
     if (!target) return;
     if (target.matches('.project-card')) track('open', { slug: target.pathname.split('/').pop() });
     else if (target.matches('[data-resume]')) track('resume');
-    else if (target.matches('#write-message, a[href^="mailto:"], a[href="#contact"], .contact-links a')) track('contact');
+    else if (target.matches('#message-form button, a[href^="mailto:"], a[href="#contact"], .contact-links a')) track('contact');
   });
 })();

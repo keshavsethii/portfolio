@@ -6,49 +6,49 @@
   <title><%= page.title %> | Portfolio editor</title>
   <link rel="stylesheet" href="/css/style.css">
   <link rel="stylesheet" href="/css/editor.css">
-  <script src="/js/editor.js" defer></script>
+  <% if (group) { %><script src="/js/editor.js" defer></script><% } %>
 </head>
-<body data-side="<%= page.id %>">
-  <div class="editor-bar">
-    <strong>KS / Portfolio editor</strong>
-    <% let preview = ['cybersecurity', 'new-writeup'].includes(page.id) ? 'cybersecurity' : 'development';
-       if (page.id.startsWith('project-') && !page.groups[0].target.hidden) preview = 'projects/' + page.id.slice(8);
-       if (page.id.startsWith('writeup-')) preview = 'writeups/' + page.id.slice(8); %>
-    <a href="/admin/preview/<%= preview %>" target="_blank" rel="noopener">Preview ↗</a>
-    <a class="button primary" href="/admin/release">Review & publish</a>
-    <form method="post" action="/admin/logout">
-      <input type="hidden" name="csrf" value="<%= csrf %>">
-      <button>Sign out</button>
-    </form>
-  </div>
-  <main class="editor">
-    <aside aria-label="Edit portfolio">
-      <small>Portfolio</small>
-      <a href="/admin/analytics">Analytics</a>
-      <% pages.forEach(item => { %>
-        <% if (item.id === 'new-writeup') { %><small>Writeups</small><% } %>
-        <% if (item === pages[5]) { %>
-          <small>Media</small>
-          <a href="/admin/release#images">Images</a>
-          <a href="/admin/release#resume">Résumé PDF</a>
-          <small>Projects</small>
-          <a href="/admin/release#projects">Manage projects</a>
-        <% } %>
-        <a href="/admin/edit/<%= item.id %>" aria-current="<%= item === page ? 'page' : 'false' %>"><%= item.title %></a>
-      <% }) %>
-    </aside>
-    <form method="post" action="/admin/edit/<%= page.id %>">
+<body class="admin">
+  <%- include('partials/admin-header') %>
+  <% const project = page.id.startsWith('project-') || page.id === 'new';
+     const article = page.id.startsWith('writeup-') || page.id === 'new-writeup';
+     const parent = project ? 'Projects' : article ? 'Writeups' : 'Overview';
+     const parentUrl = project ? '/admin/projects' : article ? '/admin/writeups' : '/admin';
+     const sectionUrl = '/admin/edit/' + page.id;
+     const backUrl = group && !fresh ? sectionUrl : parentUrl;
+     let preview = page.id === 'cybersecurity' ? 'cybersecurity' : 'development';
+     if (project) preview = page.groups[0].target.hidden ? '' : 'projects/' + page.id.slice(8);
+     if (article) preview = 'writeups/' + page.id.slice(8); %>
+  <main class="workspace editor">
+    <a class="back" href="<%= backUrl %>">← <%= group && !fresh ? page.title : parent %></a>
+    <div class="page-title">
+      <h1><%= group && !fresh ? group.heading : page.title.replace(/^\+ /, '') %></h1>
+      <% if (!group && preview) { %><a class="back" href="/admin/preview/<%= preview %>" target="_blank" rel="noopener">Preview ↗</a><% } %>
+    </div>
+    <% if (!group) { %>
+      <% if (message) { %><p class="notice" role="status"><%= message %> · <a href="/admin/release">Review draft →</a></p><% } %>
+      <div class="sheet">
+        <% page.groups.forEach((item, index) => { %>
+          <div class="entry">
+            <div class="row">
+              <strong class="name"><%= item.heading.replace(' (optional)', '').replace(' · one per line', '') %></strong>
+              <a class="action" href="<%= sectionUrl %>?group=<%= index %>" aria-label="<%= item.append ? item.heading : 'Edit ' + item.heading %>"><%= item.append ? 'Add' : 'Edit' %></a>
+            </div>
+            <% if (!item.append) { %>
+              <p class="snippet"><%= item.fields.map(f => f.value).filter(Boolean).join(' · ').slice(0,180) || 'Automatic' %></p>
+            <% } %>
+          </div>
+        <% }) %>
+      </div>
+      <a class="back" href="/admin/release">Review draft →</a>
+    <% } else { %>
+    <form class="sheet pad" method="post" action="<%= sectionUrl %>?group=<%= selected %>">
       <input type="hidden" name="csrf" value="<%= csrf %>">
       <input type="hidden" name="revision" value="<%= revision %>">
-      <small><%= revision ? 'Private draft · Revision ' + revision : 'Published version' %></small>
-      <h1><%= page.title %></h1>
-      <p><%= page.id === 'seo' ? 'Leave fields blank to use automatic titles and descriptions. Edit project metadata in each project.' : 'Save before switching sections. Drafts stay private.' %></p>
-      <% if (message) { %><p class="notice" role="<%= error ? 'alert' : 'status' %>"><%= message %></p><% } %>
-      <% for (const group of page.groups) { %>
-        <fieldset>
-          <legend><%= group.heading %></legend>
+      <% if (message) { %><p class="notice" role="alert"><%= message %></p><% } %>
+      <% if (page.id === 'seo') { %><p>Leave blank to use automatic titles and descriptions.</p><% } %>
           <% for (const field of group.fields) {
-            const required = !field.optional && !group.append;
+            const required = !field.optional;
             const seo = page.id === 'seo' || field.key.startsWith('seo');
             const articleLimit = page.id.includes('writeup') && ({ slug: 90, title: 100, topic: 50, summary: 300 })[field.key];
             const limit = articleLimit || (seo ? (field.type === 'area' ? 300 : 100) : field.type === 'markdown' ? 60000 : 3000);
@@ -60,16 +60,19 @@
                   <option value="listed" <%= field.value === 'listed' ? 'selected' : '' %>>List on Cybersecurity when published</option>
                 </select>
               <% } else if (['lines', 'area', 'markdown'].includes(field.type)) { %>
-                <textarea name="<%= field.name %>" rows="<%= field.type === 'markdown' ? 18 : 4 %>" maxlength="<%= limit %>" <%= required ? 'required' : '' %>><%= field.value %></textarea>
+                <textarea name="<%= field.name %>" rows="<%= field.type === 'markdown' ? 9 : 3 %>" maxlength="<%= limit %>" <%= required ? 'required' : '' %>><%= field.value %></textarea>
               <% } else { %>
                 <input name="<%= field.name %>" type="<%= field.type %>" value="<%= field.value %>" maxlength="<%= limit %>" <%= required ? 'required' : '' %>>
               <% } %>
             </label>
           <% } %>
-        </fieldset>
-      <% } %>
-      <div class="editor-save"><span role="status" id="save-state">No unsaved changes</span><button class="button primary">Save draft</button></div>
+      <div class="editor-save">
+        <span role="status" id="save-state">Private draft</span>
+        <a href="<%= backUrl %>" id="cancel-edit">Cancel</a>
+        <button class="button primary">Save draft</button>
+      </div>
     </form>
+    <% } %>
   </main>
 </body>
 </html>

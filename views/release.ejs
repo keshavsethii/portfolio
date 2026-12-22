@@ -3,38 +3,35 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Review portfolio | KS</title>
+  <title>Portfolio admin</title>
   <link rel="stylesheet" href="/css/style.css">
   <link rel="stylesheet" href="/css/editor.css">
 </head>
-<body>
-  <div class="editor-bar">
-    <strong>KS / Review portfolio</strong>
-    <a href="/admin">← Editor</a>
-    <a href="/admin/analytics">Analytics</a>
-    <a href="/" target="_blank" rel="noopener">Live site ↗</a>
-  </div>
+<body class="admin">
+  <%- include('partials/admin-header') %>
   <% function tokens() { %>
     <input type="hidden" name="csrf" value="<%= csrf %>">
     <input type="hidden" name="revision" value="<%= revision %>">
   <% } %>
-  <main class="editor review">
-    <aside>
-      <a href="#review">Review draft</a>
-      <a href="#projects">Projects</a>
-      <a href="#articles">Writeups</a>
-      <a href="#images">Images</a>
-      <a href="#resume">Résumé</a>
-      <a href="#history">History</a>
-    </aside>
-    <div>
-      <div id="review">
-        <small><%= revision ? 'Private draft · Revision ' + revision : 'Published version' %></small>
-        <h1>Review portfolio</h1>
-        <% if (result === 'published' || result === 'saved') { %>
-          <p class="notice" role="status"><%= result === 'published' ? 'Portfolio published' : 'Draft saved' %></p>
-        <% } %>
-        <div class="editor-bar">
+  <main class="workspace review">
+    <% if (panel === 'overview') { %>
+      <%- include('partials/overview') %>
+    <% } else { %>
+      <a class="back" href="/admin">← Overview</a>
+      <% const titles = { release: 'Review draft', projects: 'Projects', writeups: 'Writeups', images: 'Images', resume: 'Résumé', history: 'Version history' }; %>
+      <div class="page-title">
+        <h1><%= titles[panel] %></h1>
+        <% if (panel === 'projects') { %><a class="button primary" href="/admin/edit/new">+ New project</a>
+        <% } else if (panel === 'writeups') { %><a class="button primary" href="/admin/edit/new-writeup">+ New writeup</a>
+        <% } else if (panel !== 'release') { %><a class="back" href="/admin/release">Review draft →</a><% } %>
+      </div>
+      <% if (result === 'published' || result === 'saved') { %>
+        <p class="notice" role="status"><%= result === 'published' ? 'Portfolio published' : 'Draft saved' %></p>
+      <% } %>
+      <div class="sheet">
+      <% if (panel === 'release') { %>
+        <div class="pad">
+        <div class="row">
           <a class="button" href="/admin/preview/development" target="_blank" rel="noopener">Development ↗</a>
           <a class="button" href="/admin/preview/cybersecurity" target="_blank" rel="noopener">Cybersecurity ↗</a>
         </div>
@@ -48,42 +45,47 @@
         <% } else { %>
           <p>No unpublished changes</p>
         <% } %>
-      </div>
-      <div id="projects">
-        <div class="editor-bar"><strong>Projects</strong><a class="button" href="/admin/edit/new">+ Add project</a></div>
+        </div>
+      <% } else if (panel === 'projects') { %>
         <% data.projects.forEach((p, i) => { %>
-          <form method="post" action="/admin/release" class="project-row">
-            <% tokens() %>
-            <input type="hidden" name="slug" value="<%= p.slug %>">
-            <div class="editor-bar">
-              <strong><a href="/admin/edit/project-<%= p.slug %>"><%= p.title %> ↗</a></strong>
-              <button name="action" value="up" aria-label="Move <%= p.title %> up" <%= i ? '' : 'disabled' %>>↑</button>
-              <button name="action" value="down" aria-label="Move <%= p.title %> down" <%= i === data.projects.length - 1 ? 'disabled' : '' %>>↓</button>
-              <button name="action" value="visibility"><%= p.hidden ? 'Show' : 'Hide' %></button>
+          <div class="entry">
+            <div class="row">
+              <a class="name" href="/admin/edit/project-<%= p.slug %>"><%= p.title %></a>
+              <% if (p.hidden) { %><small>Hidden</small><% } %>
+              <a class="action" href="/admin/edit/project-<%= p.slug %>" aria-label="View <%= p.title %>">View →</a>
             </div>
-            <small><%= p.hidden ? 'Hidden · ' : '' %><%= p.categories.join(' / ') %></small>
-            <% if (data.projects.length > 1) { %>
-              <details>
-                <summary>Delete project</summary>
-                <label>Type <%= p.slug %> to remove this project from the draft<input name="confirm" autocomplete="off"></label>
-                <button class="button" name="action" value="delete">Confirm deletion</button>
-              </details>
-            <% } %>
-          </form>
-        <% }) %>
-      </div>
-      <div id="articles" class="mt-8">
-        <div class="editor-bar"><strong>Writeups</strong><a class="button" href="/admin/edit/new-writeup">+ New writeup</a></div>
-        <% for (const post of data.writeups || []) { %>
-          <div class="editor-bar">
-            <strong><a href="/admin/edit/writeup-<%= post.slug %>"><%= post.title %></a></strong>
-            <small><%= post.visibility %></small>
-            <a href="/admin/preview/writeups/<%= post.slug %>" target="_blank" rel="noopener">Preview ↗</a>
+            <details>
+              <summary>Manage</summary>
+              <form method="post" action="/admin/release" class="row">
+                <% tokens() %>
+                <input type="hidden" name="slug" value="<%= p.slug %>">
+                <button name="action" value="up" <%= i ? '' : 'disabled' %>>Move up</button>
+                <button name="action" value="down" <%= i === data.projects.length - 1 ? 'disabled' : '' %>>Move down</button>
+                <button name="action" value="visibility"><%= p.hidden ? 'Show' : 'Hide' %></button>
+              </form>
+              <% if (data.projects.length > 1) { %>
+                <details><summary>Delete project</summary>
+                  <form method="post" action="/admin/release">
+                    <% tokens() %>
+                    <input type="hidden" name="slug" value="<%= p.slug %>">
+                    <label>Type <%= p.slug %> to confirm<input name="confirm" autocomplete="off" required></label>
+                    <button class="button" name="action" value="delete">Delete from draft</button>
+                  </form>
+                </details>
+              <% } %>
+            </details>
           </div>
+        <% }) %>
+      <% } else if (panel === 'writeups') { %>
+        <% if (!data.writeups?.length) { %><p class="pad">No writeups yet</p><% } %>
+        <% for (const post of data.writeups || []) { %>
+          <a class="item" href="/admin/edit/writeup-<%= post.slug %>">
+            <strong><%= post.title %></strong><small><%= post.visibility %></small><span>View →</span>
+          </a>
         <% } %>
-      </div>
-      <div id="images">
-        <h2>Images</h2>
+      <% } else if (panel === 'images') { %>
+        <div class="pad">
+          <details><summary>Change portrait or project cover</summary>
         <p>Choose a JPEG, PNG or WebP up to 4 MB. Save the image to preview it privately.</p>
         <form method="post" action="/admin/image" enctype="multipart/form-data">
           <% tokens() %>
@@ -102,15 +104,17 @@
             <button class="button" name="action" value="remove">Restore default artwork</button>
           </details>
         </form>
-      </div>
-      <div id="resume">
-        <h2>Résumé</h2>
+          </details>
+        </div>
+      <% } else if (panel === 'resume') { %>
+        <div class="pad">
         <p>An uploaded PDF takes priority over the link in Contact &amp; education.</p>
         <% if (data.background.resumePdf) { %>
           <a class="more" href="/admin/preview<%= data.background.resumePdf %>">Download saved PDF ↓</a>
         <% } else if (data.background.resume) { %>
           <a class="more" href="<%= data.background.resume %>" target="_blank" rel="noopener">View linked résumé ↗</a>
         <% } %>
+        <details><summary>Change PDF</summary>
         <form method="post" action="/admin/resume" enctype="multipart/form-data">
           <% tokens() %>
           <label>PDF up to 4 MiB<input name="pdf" type="file" required accept="application/pdf"></label>
@@ -121,20 +125,25 @@
             </details>
           <% } %>
         </form>
-      </div>
-      <div id="history">
-        <h2>History</h2>
-        <% if (!history.length) { %><p>Previous versions will appear here after you publish.</p><% } %>
+        </details>
+        <a class="back" href="/admin/edit/contact">Manage résumé link →</a>
+        </div>
+      <% } else if (panel === 'history') { %>
+        <% if (!history.length) { %><p class="pad">No previous versions yet</p><% } %>
         <% for (const item of history) { %>
-          <form method="post" action="/admin/release">
-            <% tokens() %>
-            <input type="hidden" name="version" value="<%= item._id %>">
-            <label><input type="checkbox" name="confirm" value="restore" required> Replace my draft with version <%= item._id.slice(8) %>, archived <%= item.archivedAt.toUTCString() %></label>
-            <button class="button" name="action" value="restore">Restore as draft</button>
-          </form>
+          <details class="pad">
+            <summary>Version <%= item._id.slice(8) %> · <%= item.archivedAt.toUTCString() %></summary>
+            <form method="post" action="/admin/release">
+              <% tokens() %>
+              <input type="hidden" name="version" value="<%= item._id %>">
+              <label><input type="checkbox" name="confirm" value="restore" required> Replace the current draft with this version</label>
+              <button class="button" name="action" value="restore">Restore as draft</button>
+            </form>
+          </details>
         <% } %>
+      <% } %>
       </div>
-    </div>
+    <% } %>
   </main>
 </body>
 </html>

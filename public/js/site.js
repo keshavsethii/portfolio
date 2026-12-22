@@ -1,4 +1,22 @@
 const root = document.documentElement;
+const navigationType = performance.getEntriesByType('navigation')[0]?.type;
+let visited = document.referrer.startsWith(location.origin + '/');
+try {
+  visited ||= sessionStorage.getItem('portfolio:visited') === 'yes';
+  sessionStorage.setItem('portfolio:visited', 'yes');
+} catch { /* Referrer and navigation type still work without storage. */ }
+if (!location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches &&
+    (navigationType === 'reload' || (!visited && navigationType !== 'back_forward'))) {
+  root.classList.add('intro-ready');
+  const skip = () => root.classList.remove('intro-ready');
+  window.addEventListener('keydown', skip, { once: true });
+  window.addEventListener('pointerdown', skip, { once: true });
+  window.addEventListener('wheel', skip, { once: true, passive: true });
+  document.addEventListener('animationend', event => {
+    if (event.animationName === 'intro-exit') skip();
+  });
+  window.addEventListener('pageshow', event => { if (event.persisted) skip(); });
+}
 const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
 let preference;
 
@@ -43,12 +61,17 @@ document.addEventListener('DOMContentLoaded', () => {
   const destination = mode.action;
   const header = document.querySelector('header');
   const footer = document.querySelector('footer');
+  const latest = document.querySelector('.latest-posts');
   let active;
+  let stops = sections;
+  let stopIndex = 0;
 
   function updateNavigation() {
     const offset = (window.innerHeight + nav.offsetHeight) / 2;
-    const index = sections.findLastIndex(section => section.getBoundingClientRect().top <= offset);
-    const current = links[Math.max(index, 0)];
+    stopIndex = Math.max(0, stops.findLastIndex(section => section.getBoundingClientRect().top <= offset));
+    if (latest && stops[stopIndex]?.id === 'about' && latest.getBoundingClientRect().top >= nav.offsetHeight - 2 &&
+        latest.hasAttribute('data-overflow')) stopIndex = 1;
+    const current = links[Math.max(0, sections.indexOf(stops[stopIndex]))];
     if (current === active) return;
     for (const link of links) link.removeAttribute('aria-current');
     current.setAttribute('aria-current', 'location');
@@ -61,12 +84,22 @@ document.addEventListener('DOMContentLoaded', () => {
     root.style.setProperty('--nav-height', nav.offsetHeight + 'px');
     root.style.setProperty('--header-height', header.offsetHeight + 'px');
     root.style.setProperty('--footer-height', footer.offsetHeight + 'px');
+    if (latest) {
+      root.style.setProperty('--latest-height', latest.offsetHeight + 'px');
+      const end = latest.getBoundingClientRect().bottom + window.scrollY;
+      latest.toggleAttribute('data-overflow', end > window.innerHeight + 2);
+      stops = latest.hasAttribute('data-overflow') ? [sections[0], latest, ...sections.slice(1)] : sections;
+    }
     updateNavigation();
   }
 
   measureLayout();
   const observer = new ResizeObserver(measureLayout);
   for (const element of [header, nav, footer]) observer.observe(element);
+  if (latest) {
+    observer.observe(latest);
+    observer.observe(sections[0]);
+  }
   window.addEventListener('scroll', updateNavigation, { passive: true });
   window.addEventListener('hashchange', updateNavigation);
   window.addEventListener('resize', updateNavigation);
@@ -78,7 +111,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let distance = 0;
 
   window.addEventListener('wheel', event => {
-    if (reducedMotion.matches || event.ctrlKey || event.shiftKey || !event.cancelable ||
+    if (event.target.closest('textarea') || reducedMotion.matches || event.ctrlKey || event.shiftKey || !event.cancelable ||
         Math.abs(event.deltaX) >= Math.abs(event.deltaY) || document.querySelector('dialog[open]')) return;
 
     const now = performance.now();
@@ -92,12 +125,12 @@ document.addEventListener('DOMContentLoaded', () => {
     snapping = false;
 
     const direction = Math.sign(event.deltaY);
-    const index = links.indexOf(active);
-    const next = sections[index + direction];
-    const bounds = sections[index].getBoundingClientRect();
+    const index = stopIndex;
+    const next = stops[index + direction];
+    const bounds = stops[index].getBoundingClientRect();
     const top = index === 0 ? -window.scrollY : bounds.top - nav.offsetHeight;
     const bottom = bounds.bottom + (index === 0 ? nav.offsetHeight : 0)
-      + (index === sections.length - 1 ? footer.offsetHeight : 0);
+      + (index === stops.length - 1 ? footer.offsetHeight : 0);
     if (!next || (direction > 0 ? bottom > window.innerHeight + 2 : top < -2)) return;
 
     event.preventDefault();
@@ -107,6 +140,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     snapping = true;
     distance = 0;
-    next.scrollIntoView({ block: direction > 0 ? 'start' : 'end', behavior: 'smooth' });
+    const alignStart = direction > 0 || next === latest || next === sections[0];
+    next.scrollIntoView({ block: alignStart ? 'start' : 'end', behavior: 'smooth' });
   }, { passive: false });
 });

@@ -1,5 +1,5 @@
 const configured = process.env.SITE_URL?.trim();
-const address = new URL(configured || 'https://keshavsethi.app');
+const address = new URL(configured || 'https://keshavsethi.me');
 if (configured && (address.protocol !== 'https:' || address.username || address.password ||
     address.pathname !== '/' || address.search || address.hash)) {
   throw new Error('SITE_URL must be an HTTPS origin without a path, query or credentials.');

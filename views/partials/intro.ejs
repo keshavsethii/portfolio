@@ -1,0 +1,40 @@
+<div class="site-intro" aria-hidden="true">
+  <div class="intro-stage">
+    <svg viewBox="-360 -140 720 280" fill="none" stroke="currentColor" aria-hidden="true">
+      <defs>
+        <g id="intro-traces">
+          <path pathLength="1" d="M-355 -88H-235L-191 -44H-148L-128 -24H-94"/>
+          <path pathLength="1" d="M-338 -18H-270L-252 0H-91"/>
+          <path pathLength="1" d="M-356 68H-293L-251 26H-96"/>
+          <path pathLength="1" d="M-318 108H-215L-163 56H-123L-107 40H-88"/>
+        </g>
+        <g id="intro-nodes" stroke="none" fill="currentColor">
+          <circle cx="-191" cy="-44" r="3"/><circle cx="-252" cy="0" r="3"/>
+          <circle cx="-163" cy="56" r="3"/><circle cx="-128" cy="-24" r="3"/>
+        </g>
+      </defs>
+      <g class="traces">
+        <use href="#intro-traces"/><use href="#intro-traces" transform="rotate(180)"/>
+      </g>
+      <g class="signals">
+        <use href="#intro-traces"/><use href="#intro-traces" transform="rotate(180)"/>
+      </g>
+      <g class="nodes">
+        <use href="#intro-nodes"/><use href="#intro-nodes" transform="rotate(180)"/>
+      </g>
+      <g class="dial">
+        <circle r="110" stroke-dasharray="1 6.2" stroke-width="5" opacity=".45"/>
+        <circle r="94" opacity=".3"/>
+        <circle r="101" pathLength="360" stroke-dasharray="54 36" stroke-width="2"/>
+        <path d="M0 -125v11M125 0h-11M0 125v-11M-125 0h11" stroke-width="3"/>
+      </g>
+      <g class="monogram" stroke-width="13" stroke-linecap="square" stroke-linejoin="round">
+        <path pathLength="1" d="M-55 32V-32"/>
+        <path pathLength="1" d="M-12 -32L-48 0L-12 32"/>
+        <path pathLength="1" d="M54 -32H25C5 -32 5 0 25 0H41C62 0 62 32 41 32H11"/>
+      </g>
+    </svg>
+    <div class="intro-label"><%= profile.name %></div>
+    <div class="intro-line"></div>
+  </div>
+</div>

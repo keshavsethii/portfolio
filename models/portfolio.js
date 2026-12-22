@@ -76,6 +76,11 @@ const schema = new mongoose.Schema({
       topic: { ...text, maxlength: 50 },
       markdown: { ...text, maxlength: 60000 },
       visibility: { ...text, enum: ['private', 'listed'] },
+      publishedOn: {
+        type: String,
+        validate: value => /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value)) &&
+          new Date(value).toISOString().slice(0, 10) === value,
+      },
     })],
     default: undefined,
     validate: items => !items || new Set(items.map(item => item.slug)).size === items.length,

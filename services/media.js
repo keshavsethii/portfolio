@@ -56,7 +56,7 @@ function register(router, { portfolios, media }) {
     } else return res.sendStatus(400);
     const doc = await validate({ ...data, _id: 'draft', __v: revision + 1 });
     if (!await saveDraft(portfolios, doc, revision)) return res.sendStatus(409);
-    res.redirect(303, '/admin/release?result=saved#resume');
+    res.redirect(303, '/admin/resume?result=saved');
   });
   router.get('/preview/media/:id', serve(media, () => current(portfolios)));
   router.post('/image', async (req, res) => {
@@ -86,7 +86,7 @@ function register(router, { portfolios, media }) {
     } else return res.sendStatus(400);
     const doc = await validate({ ...data, _id: 'draft', __v: revision + 1 });
     if (!await saveDraft(portfolios, doc, revision)) return res.sendStatus(409);
-    res.redirect(303, '/admin/release?result=saved#images');
+    res.redirect(303, '/admin/images?result=saved');
   });
 }
 
