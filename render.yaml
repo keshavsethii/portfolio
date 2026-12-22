@@ -34,6 +34,6 @@ services:
       - key: MAIL_PROVIDER
         value: resend
       - key: RESEND_FROM
-        value: Portfolio <contact@keshavsethi.me>
+        value: Portfolio <contact@contact.keshavsethi.me>
       - key: RESEND_API_KEY
         sync: false

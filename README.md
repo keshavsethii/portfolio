@@ -118,7 +118,7 @@ Set variables on the host or copy `.env.example` to the ignored `.env` for local
 ### Launch checklist
 
 1. Review the public content, unlist the test writeup and back up Atlas. Preview deployments are accessible to anyone with the URL, even with indexing off.
-2. [Verify the sending domain in Resend](https://resend.com/domains) using the DNS records it supplies for `keshavsethi.me`. Create a sending-only API key. Use the default sender `contact@keshavsethi.me` or change it to another verified sender.
+2. [Verify the sending domain in Resend](https://resend.com/domains) using the DNS records it supplies for `contact.keshavsethi.me`. Create a sending-only API key scoped to that subdomain. The Blueprint uses `Portfolio <contact@contact.keshavsethi.me>` as the sender.
 3. Configure the production Google OAuth client with `https://keshavsethi.me/admin/auth/google/callback`. Sign in from the custom domain once HTTPS is ready. Keep the development client for localhost.
 4. After pushing to main, use New → Blueprint in Render and review `render.yaml`. Provide the Atlas URI, production Google client ID and secret, and Resend key through the Render prompts. Render generates the session secret. Allow the service's outbound addresses in Atlas. If the initial build cannot reach Atlas, retry after updating network access.
 5. Run `npm run check:site -- https://YOUR-SERVICE.onrender.com` against the preview. Check both modes and email delivery. This script performs read-only checks and sends no mail.
